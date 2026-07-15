@@ -1,0 +1,49 @@
+<div class="addresses-page section-padding">
+  <div class="cluster gap-4" style="justify-content: space-between; margin-bottom: var(--space-8);">
+    <h1>Addresses</h1>
+    <a href="{{ routes.account_url }}" class="btn btn--outline">Back to account</a>
+  </div>
+
+  <details class="card card--padded" style="margin-bottom: var(--space-6);">
+    <summary class="h4" style="cursor: pointer;">Add a new address</summary>
+    <div style="margin-top: var(--space-4);">
+      {%- form 'customer_address', customer.new_address -%}
+        {%- render 'address-fields', form: form -%}
+        <button type="submit" class="btn btn--accent">Save address</button>
+      {%- endform -%}
+    </div>
+  </details>
+
+  <div class="grid grid--2">
+    {%- for address in customer.addresses -%}
+      <div class="card card--padded stack gap-3">
+        <div class="stack gap-1">
+          {{ address | format_address }}
+        </div>
+        <div class="cluster gap-3">
+          <details>
+            <summary class="btn btn--outline btn--small" style="cursor: pointer; display: inline-flex;">Edit</summary>
+            <div style="margin-top: var(--space-4);">
+              {%- form 'customer_address', address -%}
+                {%- render 'address-fields', form: form, address: address -%}
+                <button type="submit" class="btn btn--accent">Update address</button>
+              {%- endform -%}
+            </div>
+          </details>
+
+          {%- form 'customer_address', address -%}
+            <input type="hidden" name="_method" value="delete">
+            <button type="submit" class="btn btn--ghost btn--small">Remove</button>
+          {%- endform -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:general.main",
+  "settings": []
+}
+{% endschema %}

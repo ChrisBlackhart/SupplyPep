@@ -1,0 +1,58 @@
+<div class="account-page section-padding">
+  <div class="account-card card card--padded stack gap-5">
+    <h1>{{ 'customers.login.title' | t }}</h1>
+
+    {%- form 'customer_login' -%}
+      {%- if form.errors -%}
+        <div class="account-form-error">
+          {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+
+      <div class="field">
+        <label for="CustomerEmail">{{ 'customers.login.email' | t }}</label>
+        <input type="email" id="CustomerEmail" name="customer[email]" autocomplete="email" autocorrect="off" autocapitalize="off" required>
+      </div>
+
+      <div class="field">
+        <label for="CustomerPassword">{{ 'customers.login.password' | t }}</label>
+        <input type="password" id="CustomerPassword" name="customer[password]" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="btn btn--accent btn--full">{{ 'customers.login.submit' | t }}</button>
+
+      <a href="{{ routes.account_recover_url }}" class="text-muted" style="font-size: var(--text-sm);">Forgot your password?</a>
+    {%- endform -%}
+
+    <p class="text-muted" style="font-size: var(--text-sm);">
+      New here? <a href="{{ routes.account_register_url }}">Create an account</a>
+    </p>
+  </div>
+</div>
+
+{% stylesheet %}
+  .account-page {
+    display: flex;
+    justify-content: center;
+  }
+
+  .account-card {
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .account-form-error {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    color: var(--color-danger);
+    font-size: var(--text-sm);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Login",
+  "settings": []
+}
+{% endschema %}

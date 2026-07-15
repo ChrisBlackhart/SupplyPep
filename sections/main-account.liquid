@@ -1,0 +1,35 @@
+<div class="account-dashboard section-padding">
+  <div class="cluster gap-4" style="justify-content: space-between; margin-bottom: var(--space-8);">
+    <h1>My account</h1>
+    <div class="cluster gap-3">
+      <a href="{{ routes.account_addresses_url }}" class="btn btn--outline">Addresses</a>
+      {{ 'Log out' | customer_logout_link }}
+    </div>
+  </div>
+
+  <h2 class="h3" style="margin-bottom: var(--space-4);">Order history</h2>
+
+  {%- if customer.orders.size == 0 -%}
+    <p class="text-muted">You haven't placed any orders yet.</p>
+  {%- else -%}
+    <div class="stack gap-3">
+      {%- for order in customer.orders -%}
+        <a href="{{ order.customer_url }}" class="card card--interactive card--padded cluster gap-4" style="justify-content: space-between;">
+          <div class="stack gap-1">
+            <strong>{{ order.name }}</strong>
+            <span class="text-muted" style="font-size: var(--text-sm);">{{ order.created_at | date: '%B %d, %Y' }}</span>
+          </div>
+          <span class="badge badge--neutral">{{ order.fulfillment_status_label }}</span>
+          <span class="technical">{{ order.total_price | money }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:general.main",
+  "settings": []
+}
+{% endschema %}
