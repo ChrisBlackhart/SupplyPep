@@ -1,187 +1,91 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "SupplyPep",
-    "theme_version": "0.1.0",
+    "theme_name": "SupplyPep Lab",
+    "theme_version": "2.0.0",
     "theme_author": "SupplyPep",
-    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
-    "theme_support_url": "https://support.shopify.com/"
+    "theme_documentation_url": "https://www.supplypep.com",
+    "theme_support_url": "https://www.supplypep.com/pages/contact"
   },
   {
-    "name": "Typography",
+    "name": "Brand",
     "settings": [
-      {
-        "type": "header",
-        "content": "Body & UI"
-      },
-      {
-        "type": "font_picker",
-        "id": "type_primary_font",
-        "default": "inter_n4",
-        "label": "Primary font"
-      },
-      {
-        "type": "header",
-        "content": "Technical & data"
-      },
-      {
-        "type": "paragraph",
-        "content": "Used for batch numbers, COA data, specs, and prices."
-      },
-      {
-        "type": "font_picker",
-        "id": "type_technical_font",
-        "default": "ibm_plex_mono_n5",
-        "label": "Technical font"
-      }
-    ]
-  },
-  {
-    "name": "Layout",
-    "settings": [
-      {
-        "type": "select",
-        "id": "max_page_width",
-        "label": "t:labels.page_width",
-        "options": [
-          {
-            "value": "90rem",
-            "label": "t:options.page_width.narrow"
-          },
-          {
-            "value": "110rem",
-            "label": "t:options.page_width.wide"
-          }
-        ],
-        "default": "90rem"
-      },
-      {
-        "type": "range",
-        "id": "min_page_margin",
-        "min": 10,
-        "max": 100,
-        "step": 1,
-        "unit": "px",
-        "label": "t:labels.page_margin",
-        "default": 24
-      },
-      {
-        "type": "range",
-        "id": "input_corner_radius",
-        "min": 0,
-        "max": 16,
-        "step": 1,
-        "unit": "px",
-        "label": "t:labels.input_corner_radius",
-        "default": 6
-      }
+      { "type": "image_picker", "id": "logo", "label": "Logo image" },
+      { "type": "range", "id": "logo_width", "min": 80, "max": 260, "step": 10, "unit": "px", "label": "Logo width", "default": 160 },
+      { "type": "image_picker", "id": "logo_light", "label": "Logo for dark backgrounds", "info": "Used in the footer. Falls back to store name if empty." },
+      { "type": "image_picker", "id": "favicon", "label": "Favicon", "info": "64 x 64px recommended" }
     ]
   },
   {
     "name": "Colors",
     "settings": [
-      {
-        "type": "header",
-        "content": "Surfaces"
-      },
-      {
-        "type": "color",
-        "id": "background_color",
-        "default": "#F7F5EF",
-        "label": "Background"
-      },
-      {
-        "type": "color",
-        "id": "surface_color",
-        "default": "#FFFFFF",
-        "label": "Card / surface"
-      },
-      {
-        "type": "color",
-        "id": "surface_alt_color",
-        "default": "#EFEBE1",
-        "label": "Alternate surface"
-      },
-      {
-        "type": "color",
-        "id": "border_color",
-        "default": "#DEDACC",
-        "label": "Border / hairline"
-      },
-      {
-        "type": "header",
-        "content": "Text"
-      },
-      {
-        "type": "color",
-        "id": "foreground_color",
-        "default": "#16212C",
-        "label": "Primary text"
-      },
-      {
-        "type": "color",
-        "id": "foreground_muted_color",
-        "default": "#57646F",
-        "label": "Muted text"
-      },
-      {
-        "type": "header",
-        "content": "Accent"
-      },
-      {
-        "type": "color",
-        "id": "accent_color",
-        "default": "#0B7A86",
-        "label": "Accent (clinical teal)"
-      },
-      {
-        "type": "color",
-        "id": "accent_strong_color",
-        "default": "#085C66",
-        "label": "Accent hover / active"
-      },
-      {
-        "type": "color",
-        "id": "accent_soft_color",
-        "default": "#E3F1F1",
-        "label": "Accent tint (badges, highlights)"
-      },
-      {
-        "type": "header",
-        "content": "Status"
-      },
-      {
-        "type": "color",
-        "id": "success_color",
-        "default": "#1F7A4D",
-        "label": "Success / verified"
-      },
-      {
-        "type": "color",
-        "id": "warning_color",
-        "default": "#9A5B12",
-        "label": "Warning"
-      },
-      {
-        "type": "color",
-        "id": "danger_color",
-        "default": "#B3261E",
-        "label": "Danger / error"
-      }
+      { "type": "color", "id": "color_navy", "label": "Deep navy", "default": "#061B3A" },
+      { "type": "color", "id": "color_text", "label": "Text navy", "default": "#0B1F3A" },
+      { "type": "color", "id": "color_background", "label": "Background", "default": "#FFFFFF" },
+      { "type": "color", "id": "color_background_warm", "label": "Warm white", "default": "#FAFAF8" },
+      { "type": "color", "id": "color_surface", "label": "Soft gray surface", "default": "#F3F5F7" },
+      { "type": "color", "id": "color_border", "label": "Borders", "default": "#DDE2E8" },
+      { "type": "color", "id": "color_gold", "label": "Muted gold accent", "default": "#C9942E" },
+      { "type": "color", "id": "color_blue_pale", "label": "Pale blue", "default": "#EAF2FA" },
+      { "type": "color", "id": "color_success", "label": "Success", "default": "#2F7D4A" },
+      { "type": "color", "id": "color_error", "label": "Error", "default": "#B42318" }
     ]
   },
   {
-    "name": "Batches & COAs",
+    "name": "Typography",
     "settings": [
-      {
-        "type": "paragraph",
-        "content": "Set this once you've created the public COA lookup page, so product pages can link a batch number to its Certificate of Analysis."
-      },
-      {
-        "type": "url",
-        "id": "coa_lookup_url",
-        "label": "COA lookup page"
-      }
+      { "type": "font_picker", "id": "type_heading_font", "label": "Heading font", "default": "poppins_n6" },
+      { "type": "font_picker", "id": "type_body_font", "label": "Body font", "default": "assistant_n4" },
+      { "type": "range", "id": "heading_scale", "min": 90, "max": 120, "step": 5, "unit": "%", "label": "Heading size scale", "default": 100 }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "min": 1000, "max": 1400, "step": 40, "unit": "px", "label": "Page width", "default": 1200 },
+      { "type": "range", "id": "section_spacing", "min": 40, "max": 100, "step": 4, "unit": "px", "label": "Vertical section spacing", "default": 72 },
+      { "type": "range", "id": "corner_radius", "min": 0, "max": 12, "step": 1, "unit": "px", "label": "Corner radius", "default": 4 }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      { "type": "checkbox", "id": "card_show_vendor", "label": "Show vendor", "default": false },
+      { "type": "checkbox", "id": "card_show_badges", "label": "Show badges (sale, sold out, limited)", "default": true },
+      { "type": "checkbox", "id": "card_show_low_stock", "label": "Show real low-stock notice", "info": "Shown only when inventory is tracked and 5 or fewer units remain.", "default": false }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      { "type": "select", "id": "cart_type", "label": "Cart type", "options": [ { "value": "drawer", "label": "Drawer" }, { "value": "page", "label": "Page" } ], "default": "drawer" },
+      { "type": "checkbox", "id": "cart_show_note", "label": "Enable order notes", "default": true },
+      { "type": "checkbox", "id": "cart_show_addons", "label": "Show suggested add-ons in cart", "default": false },
+      { "type": "collection", "id": "cart_addons_collection", "label": "Add-ons collection", "info": "Low-cost compatible supplies suggested in the cart when enabled." }
+    ]
+  },
+  {
+    "name": "Shipping cutoff",
+    "settings": [
+      { "type": "checkbox", "id": "show_shipping_cutoff", "label": "Show same-day shipping message", "default": true },
+      { "type": "text", "id": "shipping_cutoff_text", "label": "Message", "default": "Orders placed before 11 AM ET ship the same business day." }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "url", "id": "social_x", "label": "X (Twitter) URL" },
+      { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+      { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
+      { "type": "url", "id": "social_tiktok", "label": "TikTok URL" }
+    ]
+  },
+  {
+    "name": "Batch documentation",
+    "settings": [
+      { "type": "text", "id": "batch_disclaimer", "label": "Documentation disclaimer", "info": "Shown under batch documentation panels.", "default": "Documentation is linked directly to the applicable batch record." },
+      { "type": "page", "id": "batch_lookup_page", "label": "Batch lookup page" }
     ]
   }
 ]

@@ -1,22 +1,29 @@
 {
   "sections": {
     "main": {
-      "type": "product",
+      "type": "main-product",
       "blocks": {
-        "title": { "type": "title", "settings": { "show_vendor": false } },
+        "badges": { "type": "badges", "settings": {} },
+        "title": { "type": "title", "settings": {} },
         "price": { "type": "price", "settings": {} },
-        "pack_contents": { "type": "pack_contents", "settings": { "heading": "What's included" } },
-        "variant_picker": { "type": "variant_picker", "settings": {} },
-        "quantity": { "type": "quantity_selector", "settings": {} },
-        "buy_buttons": { "type": "buy_buttons", "settings": {} },
-        "description": { "type": "description", "settings": {} },
-        "trust_strip": { "type": "trust_strip", "settings": {} }
+        "availability": { "type": "availability", "settings": {} },
+        "summary": { "type": "summary", "settings": { "full_description": true } },
+        "included": { "type": "included", "settings": { "heading": "What is included" } },
+        "quantity": { "type": "quantity", "settings": {} },
+        "buy": { "type": "buy_buttons", "settings": {} },
+        "shipping": { "type": "shipping_cutoff", "settings": {} },
+        "specs": {
+          "type": "accordion",
+          "settings": { "heading": "Product specifications", "source": "specifications", "open": false }
+        },
+        "guide": { "type": "guide_link", "settings": { "label": "Not sure which pack fits? Compare curated packs", "link": "shopify://collections/curated-packs" } }
       },
-      "block_order": ["title", "price", "pack_contents", "variant_picker", "quantity", "buy_buttons", "description", "trust_strip"],
-      "settings": {}
+      "block_order": ["badges", "title", "price", "availability", "summary", "included", "quantity", "buy", "shipping", "specs", "guide"]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": { "eyebrow": "KEEP RESEARCHING", "heading": "You may also need", "limit": 3 }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "related"]
 }

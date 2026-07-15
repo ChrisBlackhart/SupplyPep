@@ -1,0 +1,100 @@
+{%- comment -%}
+  Renders cart line items with bundle grouping.
+  Items added by the bundle builder carry _bundle_id / _bundle_name properties.
+  Usage: {% render 'cart-lines', cart: cart %}
+{%- endcomment -%}
+
+{%- liquid
+  assign bundle_ids = ''
+  for item in cart.items
+    assign bid = item.properties._bundle_id
+    if bid != blank
+      assign check = bundle_ids | split: ','
+      unless check contains bid
+        assign bundle_ids = bundle_ids | append: bid | append: ','
+      endunless
+    endif
+  endfor
+  assign bundle_id_list = bundle_ids | split: ','
+-%}
+
+{%- comment -%} Bundled groups first {%- endcomment -%}
+{%- for bid in bundle_id_list -%}
+  {%- if bid == blank %}{% continue %}{% endif -%}
+  {%- assign bundle_name = 'Custom Research Bundle' -%}
+  {%- assign bundle_keys = '' -%}
+  {%- for item in cart.items -%}
+    {%- if item.properties._bundle_id == bid -%}
+      {%- if item.properties._bundle_name != blank -%}
+        {%- assign bundle_name = item.properties._bundle_name -%}
+      {%- endif -%}
+      {%- assign bundle_keys = bundle_keys | append: '"' | append: item.key | append: '",' -%}
+    {%- endif -%}
+  {%- endfor -%}
+  <div class="cart-bundle">
+    <div class="cart-bundle__head">
+      <span>{{ bundle_name | escape }}</span>
+      <span class="badge badge--soft">{{ 'cart.bundle' | t }}</span>
+    </div>
+    {%- for item in cart.items -%}
+      {%- if item.properties._bundle_id == bid -%}
+        {%- assign line_index = forloop.index -%}
+        <div class="cart-line">
+          {%- if item.image -%}
+            {{ item.image | image_url: width: 160 | image_tag: alt: item.title, loading: 'lazy', class: 'cart-line__img' }}
+          {%- else -%}
+            <div class="cart-line__img"></div>
+          {%- endif -%}
+          <div>
+            <a class="cart-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+            {%- unless item.variant.title == 'Default Title' -%}
+              <p class="cart-line__meta">{{ item.variant.title | escape }}</p>
+            {%- endunless -%}
+            <div class="cart-line__controls">
+              <span class="cart-line__price">{{ item.final_line_price | money }}</span>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+    <div class="cart-bundle__actions">
+      <button type="button" data-bundle-remove="[{{ bundle_keys | remove_last: ',' }}]">{{ 'cart.remove_bundle' | t }}</button>
+      <a href="/pages/build-a-bundle">{{ 'cart.rebuild_bundle' | t }}</a>
+    </div>
+  </div>
+{%- endfor -%}
+
+{%- comment -%} Non-bundle lines {%- endcomment -%}
+{%- for item in cart.items -%}
+  {%- if item.properties._bundle_id != blank %}{% continue %}{% endif -%}
+  <div class="cart-line">
+    {%- if item.image -%}
+      {{ item.image | image_url: width: 160 | image_tag: alt: item.title, loading: 'lazy', class: 'cart-line__img' }}
+    {%- else -%}
+      <div class="cart-line__img"></div>
+    {%- endif -%}
+    <div>
+      <div style="display:flex; justify-content:space-between; gap:1rem;">
+        <div>
+          <a class="cart-line__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+          {%- unless item.variant.title == 'Default Title' -%}
+            <p class="cart-line__meta">{{ item.variant.title | escape }}</p>
+          {%- endunless -%}
+          {%- for discount in item.line_level_discount_allocations -%}
+            <p class="cart-line__meta" style="color: var(--color-success);">{{ discount.discount_application.title }}</p>
+          {%- endfor -%}
+        </div>
+        <span class="cart-line__price">{{ item.final_line_price | money }}</span>
+      </div>
+      <div class="cart-line__controls">
+        <div class="qty">
+          <button type="button" data-qty-change="-1" aria-label="{{ 'cart.decrease' | t: title: item.product.title }}">&minus;</button>
+          <label class="visually-hidden" for="qty-{{ item.key }}">{{ 'cart.quantity' | t }}</label>
+          <input id="qty-{{ item.key }}" type="number" min="0" value="{{ item.quantity }}" data-cart-qty data-line="{{ forloop.index }}">
+          <button type="button" data-qty-change="1" aria-label="{{ 'cart.increase' | t: title: item.product.title }}">+</button>
+        </div>
+        <button type="button" class="cart-line__remove" data-cart-remove data-line="{{ forloop.index }}">{{ 'cart.remove' | t }}</button>
+      </div>
+    </div>
+  </div>
+{%- endfor -%}

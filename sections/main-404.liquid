@@ -1,0 +1,18 @@
+<section class="section">
+  <div class="container error-block" style="text-align:center; padding: 8rem var(--gutter);">
+    <span class="eyebrow">{{ 'general.404_eyebrow' | t }}</span>
+    <h1>{{ 'general.404_title' | t }}</h1>
+    <p class="lead text-soft">{{ 'general.404_text' | t }}</p>
+    <div style="display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; margin-top:2.4rem;">
+      <a href="{{ routes.root_url }}" class="btn btn--primary">{{ 'general.404_home' | t }}</a>
+      <a href="{{ routes.all_products_collection_url }}" class="btn btn--secondary">{{ 'general.404_shop' | t }}</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "404",
+  "settings": []
+}
+{% endschema %}

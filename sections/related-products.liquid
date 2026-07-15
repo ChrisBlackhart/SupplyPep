@@ -1,0 +1,50 @@
+{%- if recommendations.performed? == false or recommendations.products_count > 0 -%}
+<section class="section bg-warm">
+  <div class="container"
+    data-related-products
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}">
+    <div class="section-head">
+      <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      <h2>{{ section.settings.heading | escape }}</h2>
+    </div>
+    {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+      <ul class="grid packs-grid" role="list" style="list-style:none; padding:0; margin:0;">
+        {%- for rec in recommendations.products limit: section.settings.limit -%}
+          <li>{% render 'product-card', card_product: rec %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+<script>
+  (function () {
+    var wrap = document.querySelector('[data-related-products]');
+    if (!wrap || wrap.hasAttribute('data-loaded')) return;
+    fetch(wrap.getAttribute('data-url'))
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var doc = new DOMParser().parseFromString(text, 'text/html');
+        var inner = doc.querySelector('[data-related-products]');
+        if (inner && inner.querySelector('.card')) {
+          wrap.innerHTML = inner.innerHTML;
+          wrap.setAttribute('data-loaded', '');
+        } else {
+          wrap.closest('section').style.display = 'none';
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "KEEP RESEARCHING" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also need" },
+    { "type": "range", "id": "limit", "min": 2, "max": 6, "step": 1, "label": "Maximum products", "default": 3 }
+  ],
+  "presets": [{ "name": "Related products" }]
+}
+{% endschema %}

@@ -1,0 +1,266 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+-%}
+<section class="section">
+  <div class="container product-layout">
+    <div class="product-gallery">
+      <div class="product-gallery__main{% if product.featured_image == blank %} product-gallery__main--empty{% endif %}" data-gallery-main>
+        {%- if product.featured_image -%}
+          {{ product.featured_image
+            | image_url: width: 1200
+            | image_tag:
+              widths: '480, 720, 960, 1200',
+              sizes: '(min-width: 990px) 50vw, 100vw',
+              alt: product.featured_image.alt | default: product.title,
+              loading: 'eager',
+              fetchpriority: 'high'
+          }}
+        {%- else -%}
+          <div style="text-align:center;">
+            {% render 'icon', name: 'camera', size: 44 %}
+            <p style="font-size:1.4rem; margin-top:1rem;">{{ 'general.image_placeholder' | t }}</p>
+          </div>
+        {%- endif -%}
+      </div>
+      {%- if product.images.size > 1 -%}
+        <div class="product-gallery__thumbs" role="list">
+          {%- for image in product.images limit: 8 -%}
+            <button type="button" class="product-gallery__thumb" role="listitem"
+              data-gallery-thumb
+              data-src="{{ image | image_url: width: 1200 }}"
+              data-alt="{{ image.alt | escape }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="{{ 'products.view_image' | t: index: forloop.index }}">
+              {{ image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy' }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product-info">
+      <form data-product-form data-product-json="ProductJson-{{ section.id }}" style="display: contents;">
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'badges' -%}
+            <div class="product-info__badges" {{ block.shopify_attributes }}>
+              {%- if product.tags contains 'limited-release' -%}<span class="badge badge--gold">{{ 'products.limited_release' | t }}</span>{%- endif -%}
+              {%- if product.tags contains 'seasonal' -%}<span class="badge badge--soft">{{ 'products.seasonal' | t }}</span>{%- endif -%}
+              {%- if product.tags contains 'new-release' -%}<span class="badge badge--soft">{{ 'products.new' | t }}</span>{%- endif -%}
+              {%- if product.compare_at_price > product.price -%}<span class="badge badge--success">{{ 'products.on_sale' | t }}</span>{%- endif -%}
+              {%- if block.settings.custom_badge != blank -%}<span class="badge">{{ block.settings.custom_badge | escape }}</span>{%- endif -%}
+            </div>
+
+          {%- when 'title' -%}
+            <h1 class="product-info__title" {{ block.shopify_attributes }}>{{ product.title | escape }}</h1>
+
+          {%- when 'price' -%}
+            <div {{ block.shopify_attributes }}>
+              {% render 'price', variant: current_variant, size: 'lg' %}
+            </div>
+
+          {%- when 'availability' -%}
+            <p class="product-info__availability" {{ block.shopify_attributes }}>
+              <span class="availability-dot{% unless current_variant.available %} availability-dot--out{% endunless %}" aria-hidden="true"></span>
+              <span data-availability
+                data-text-in-stock="{{ 'products.in_stock' | t }}"
+                data-text-out="{{ 'products.sold_out' | t }}">
+                {%- if current_variant.available %}{{ 'products.in_stock' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}
+              </span>
+            </p>
+
+          {%- when 'shipping_cutoff' -%}
+            {%- if settings.show_shipping_cutoff -%}
+              <div class="shipping-cutoff" {{ block.shopify_attributes }}>
+                {% render 'icon', name: 'truck', size: 20 %}
+                <span>{{ settings.shipping_cutoff_text | escape }}</span>
+              </div>
+            {%- endif -%}
+
+          {%- when 'summary' -%}
+            {%- if product.description != blank -%}
+              <div class="text-soft" {{ block.shopify_attributes }}>
+                {%- if block.settings.full_description -%}
+                  {{ product.description }}
+                {%- else -%}
+                  <p>{{ product.description | strip_html | truncate: 240 }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              <div class="variant-picker" {{ block.shopify_attributes }}>
+                {%- for option in product.options_with_values -%}
+                  <fieldset data-option-index="{{ forloop.index0 }}">
+                    <legend>{{ option.name | escape }}</legend>
+                    <div class="variant-picker__options">
+                      {%- for value in option.values -%}
+                        <span class="variant-picker__option">
+                          <input type="radio"
+                            id="Option-{{ section.id }}-{{ option.position }}-{{ forloop.index }}"
+                            name="option-{{ option.position }}"
+                            value="{{ value | escape }}"
+                            {% if option.selected_value == value %}checked{% endif %}>
+                          <label for="Option-{{ section.id }}-{{ option.position }}-{{ forloop.index }}">{{ value | escape }}</label>
+                        </span>
+                      {%- endfor -%}
+                    </div>
+                  </fieldset>
+                {%- endfor -%}
+              </div>
+            {%- endunless -%}
+
+          {%- when 'quantity' -%}
+            <div {{ block.shopify_attributes }}>
+              <label for="Quantity-{{ section.id }}" style="font-size:1.4rem; font-weight:700; display:block; margin-bottom:0.6rem;">{{ 'products.quantity' | t }}</label>
+              <div class="qty">
+                <button type="button" data-qty-change="-1" aria-label="{{ 'products.decrease_qty' | t }}">&minus;</button>
+                <input id="Quantity-{{ section.id }}" type="number" name="quantity" min="1" value="1" data-product-qty>
+                <button type="button" data-qty-change="1" aria-label="{{ 'products.increase_qty' | t }}">+</button>
+              </div>
+            </div>
+
+          {%- when 'buy_buttons' -%}
+            <div {{ block.shopify_attributes }}>
+              <p class="form-message form-message--error" data-form-error hidden role="alert"></p>
+              <div class="buy-row">
+                <button type="submit" class="btn btn--primary" data-atc {% unless current_variant.available %}disabled{% endunless %}>
+                  {%- if current_variant.available %}{{ 'products.add_to_cart' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif -%}
+                </button>
+              </div>
+            </div>
+
+          {%- when 'included' -%}
+            {%- assign contents = product.metafields.custom.pack_contents.value -%}
+            {%- if contents.size > 0 -%}
+              <div {{ block.shopify_attributes }}>
+                <h2 class="h4">{{ block.settings.heading | default: 'What is included' }}</h2>
+                <ul class="included-list">
+                  {%- for line in contents -%}
+                    <li>{% render 'icon', name: 'check', size: 16 %} {{ line | escape }}</li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+          {%- when 'batch_panel' -%}
+            <div {{ block.shopify_attributes }}>
+              {% render 'batch-panel', product: product, heading: block.settings.heading, note: block.settings.note %}
+            </div>
+
+          {%- when 'accordion' -%}
+            {%- liquid
+              assign acc_content = block.settings.content
+              assign has_content = false
+              if acc_content != blank
+                assign has_content = true
+              endif
+              if block.settings.source == 'specifications' and product.metafields.custom.specifications.value != blank
+                assign has_content = true
+              endif
+              if block.settings.source == 'compatibility' and product.metafields.custom.compatibility.value != blank
+                assign has_content = true
+              endif
+            -%}
+            {%- if has_content -%}
+              <div class="product-accordions" {{ block.shopify_attributes }}>
+                <details {% if block.settings.open %}open{% endif %}>
+                  <summary>
+                    {{ block.settings.heading | escape }}
+                    {% render 'icon', name: 'caret', size: 14 %}
+                  </summary>
+                  <div>
+                    {%- if block.settings.source == 'specifications' and product.metafields.custom.specifications.value != blank -%}
+                      <table class="spec-table">
+                        {%- assign spec_lines = product.metafields.custom.specifications.value | newline_to_br | split: '<br />' -%}
+                        {%- for line in spec_lines -%}
+                          {%- assign parts = line | split: ':' -%}
+                          {%- if parts.size > 1 -%}
+                            <tr><th scope="row">{{ parts[0] | strip }}</th><td>{{ line | remove_first: parts[0] | remove_first: ':' | strip }}</td></tr>
+                          {%- elsif line != blank -%}
+                            <tr><td colspan="2">{{ line | strip }}</td></tr>
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- if product.metafields.custom.fill_volume_ml.value != blank -%}
+                          <tr><th scope="row">{{ 'products.capacity' | t }}</th><td>{{ product.metafields.custom.fill_volume_ml.value }} mL</td></tr>
+                        {%- endif -%}
+                      </table>
+                    {%- elsif block.settings.source == 'compatibility' and product.metafields.custom.compatibility.value != blank -%}
+                      {{ product.metafields.custom.compatibility.value | newline_to_br }}
+                    {%- endif -%}
+                    {{ acc_content }}
+                  </div>
+                </details>
+              </div>
+            {%- endif -%}
+
+          {%- when 'guide_link' -%}
+            {%- if block.settings.label != blank and block.settings.link != blank -%}
+              <p {{ block.shopify_attributes }}>
+                <a class="arrow-link" href="{{ block.settings.link }}">
+                  {{ block.settings.label | escape }}
+                  {% render 'icon', name: 'arrow', size: 16 %}
+                </a>
+              </p>
+            {%- endif -%}
+
+          {%- endcase -%}
+        {%- endfor -%}
+      </form>
+    </div>
+  </div>
+
+  <script type="application/json" id="ProductJson-{{ section.id }}">
+    {{ product | json }}
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Product",
+  "blocks": [
+    { "type": "@app" },
+    { "type": "badges", "name": "Badges", "limit": 1, "settings": [
+      { "type": "text", "id": "custom_badge", "label": "Custom badge" }
+    ]},
+    { "type": "title", "name": "Title", "limit": 1, "settings": [] },
+    { "type": "price", "name": "Price", "limit": 1, "settings": [] },
+    { "type": "availability", "name": "Availability", "limit": 1, "settings": [] },
+    { "type": "shipping_cutoff", "name": "Shipping cutoff message", "limit": 1, "settings": [] },
+    { "type": "summary", "name": "Product summary", "limit": 1, "settings": [
+      { "type": "checkbox", "id": "full_description", "label": "Show full description", "default": false }
+    ]},
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1, "settings": [] },
+    { "type": "quantity", "name": "Quantity selector", "limit": 1, "settings": [] },
+    { "type": "buy_buttons", "name": "Buy buttons", "limit": 1, "settings": [] },
+    { "type": "included", "name": "What is included", "limit": 1, "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "What is included" }
+    ]},
+    { "type": "batch_panel", "name": "Batch documentation", "limit": 1, "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Batch documentation available" },
+      { "type": "textarea", "id": "note", "label": "Note", "default": "This product is currently shipping from the batch shown below. Documentation is linked directly to the applicable batch record." }
+    ]},
+    { "type": "accordion", "name": "Accordion", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Product specifications" },
+      { "type": "select", "id": "source", "label": "Automatic content", "options": [
+        { "value": "none", "label": "None" },
+        { "value": "specifications", "label": "Specifications metafield" },
+        { "value": "compatibility", "label": "Compatibility metafield" }
+      ], "default": "none" },
+      { "type": "richtext", "id": "content", "label": "Content" },
+      { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+    ]},
+    { "type": "guide_link", "name": "Guide link", "settings": [
+      { "type": "text", "id": "label", "label": "Label", "default": "Read the product guide" },
+      { "type": "url", "id": "link", "label": "Link" }
+    ]}
+  ],
+  "settings": []
+}
+{% endschema %}

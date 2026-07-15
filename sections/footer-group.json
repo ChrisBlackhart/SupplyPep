@@ -1,35 +1,36 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "type": "footer",
-  "name": "t:general.footer",
+  "name": "Footer group",
   "sections": {
     "footer": {
       "type": "footer",
+      "blocks": {
+        "shop": {
+          "type": "menu",
+          "settings": { "heading": "Shop", "menu": "supplypep-footer-shop" }
+        },
+        "support": {
+          "type": "menu",
+          "settings": { "heading": "Support", "menu": "supplypep-footer-support" }
+        },
+        "transparency": {
+          "type": "menu",
+          "settings": { "heading": "Transparency", "menu": "supplypep-footer-transparency" }
+        },
+        "learn": {
+          "type": "menu",
+          "settings": { "heading": "Learn", "menu": "supplypep-footer-learn" }
+        }
+      },
+      "block_order": ["shop", "support", "transparency", "learn"],
       "settings": {
-        "brand_text": "Precision-formulated, batch-tested, and shipped with care.",
+        "tagline": "Your trusted research partner.",
         "show_newsletter": true,
-        "menu_1_title": "Shop",
-        "menu_1": "supplypep-footer-shop",
-        "menu_2_title": "Support",
-        "menu_2": "supplypep-footer-support",
-        "menu_3_title": "Transparency",
-        "menu_3": "supplypep-footer-transparency",
-        "menu_4_title": "Learn",
-        "menu_4": "",
-        "menu": "",
+        "newsletter_heading": "Stay in the loop",
+        "newsletter_text": "Get product updates and helpful research tips.",
         "show_payment_icons": true
       }
     }
   },
-  "order": [
-    "footer"
-  ]
+  "order": ["footer"]
 }

@@ -3,48 +3,22 @@
     "main": {
       "type": "byob-builder",
       "settings": {
-        "heading": "Build Your Own Bundle",
-        "step_1_collection": "build-your-bundle-step-1",
-        "step_1_label": "Device",
-        "step_1_heading": "Step 1 — Choose your device",
-        "step_1_text": "Select a pen or device to start your bundle.",
-        "step_2_collection": "build-your-bundle-step-2",
-        "step_2_label": "Cartridge",
-        "step_2_heading": "Step 2 — Choose your cartridge",
-        "step_2_text": "Select a sterile cartridge for your bundle.",
-        "step_3_collection": "build-your-bundle-step-3",
-        "step_3_label": "Supply",
-        "step_3_heading": "Step 3 — Add a supply",
-        "step_3_text": "Round out your bundle with a filling or research supply.",
-        "review_heading": "Review your bundle",
-        "review_text": "Confirm your three selections before adding this bundle to your cart.",
-        "bundle_discount_percent": 0
-      }
-    },
-    "trust-badges": {
-      "type": "trust-badges",
-      "blocks": {
-        "item-1": {
-          "type": "item",
-          "settings": { "icon": "flask", "title": "Third-party lab tested", "text": "Every batch is independently tested and published as a public Certificate of Analysis." }
-        },
-        "item-2": {
-          "type": "item",
-          "settings": { "icon": "shield-check", "title": "Sterile manufacturing", "text": "Produced and packaged under strict sterility and quality-control protocols." }
-        },
-        "item-3": {
-          "type": "item",
-          "settings": { "icon": "truck", "title": "Discreet, tracked shipping", "text": "Plain packaging with tracked delivery on every order." }
-        }
-      },
-      "block_order": ["item-1", "item-2", "item-3"],
-      "settings": {
-        "heading": "Why build your own?"
+        "eyebrow": "BUILD YOUR BUNDLE",
+        "heading": "Build your own research bundle.",
+        "text": "Choose one item in each step to create a custom three-item bundle from eligible SupplyPep inventory.",
+        "bundle_name": "Custom Research Bundle",
+        "step_1_label": "Choose your first item",
+        "collection_1": "build-your-bundle-step-1",
+        "step_2_label": "Choose your second item",
+        "collection_2": "build-your-bundle-step-2",
+        "step_3_label": "Choose your final item",
+        "collection_3": "build-your-bundle-step-3",
+        "discount_type": "none",
+        "discount_value": 0,
+        "discount_label": "Bundle savings",
+        "discount_note": "Savings applied at checkout."
       }
     }
   },
-  "order": [
-    "main",
-    "trust-badges"
-  ]
+  "order": ["main"]
 }

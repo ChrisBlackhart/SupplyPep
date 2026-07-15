@@ -1,52 +1,216 @@
 {
-  "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
+  "accessibility": {
+    "skip_to_content": "Skip to content"
   },
-  "blog": {
-    "article_comments": "Comments",
-    "article_metadata_html": "{{ date }} by {{ author }}",
-    "comment_form_body": "Comment",
-    "comment_form_email": "Email",
-    "comment_form_name": "Name",
-    "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
+  "general": {
+    "meta": {
+      "tags": "Tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    },
+    "menu": "Menu",
+    "close": "Close",
+    "account": "Account",
+    "main_navigation": "Main navigation",
+    "view_all": "View all",
+    "loading": "Loading",
+    "announcement": "Announcement",
+    "pagination": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "image_placeholder": "Product photo coming soon",
+    "select_product": "Select a product",
+    "select_product_hint": "Choose a product for this card in the theme editor.",
+    "404_eyebrow": "ERROR 404",
+    "404_title": "Page not found",
+    "404_text": "The page you were looking for does not exist or has moved.",
+    "404_home": "Back to home",
+    "404_shop": "Shop all supplies"
   },
   "cart": {
-    "checkout": "Checkout",
     "title": "Cart",
-    "update": "Update",
-    "remove": "Remove"
+    "added": "Added to cart",
+    "error": "Something went wrong. Please try again.",
+    "empty": "Your cart is empty",
+    "empty_text": "Curated packs are the fastest way to get started.",
+    "continue_shopping": "Continue shopping",
+    "subtotal": "Subtotal",
+    "taxes_note": "Taxes and shipping calculated at checkout.",
+    "checkout": "Check out",
+    "view_cart": "View cart",
+    "addons_title": "You may also need",
+    "add": "Add",
+    "bundle": "Bundle",
+    "remove_bundle": "Remove bundle",
+    "rebuild_bundle": "Edit or rebuild bundle",
+    "decrease": "Decrease quantity of {{ title }}",
+    "increase": "Increase quantity of {{ title }}",
+    "quantity": "Quantity",
+    "remove": "Remove",
+    "note_label": "Order notes",
+    "summary": "Order summary"
   },
-  "customers": {
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "submit": "Sign in",
-      "title": "Login"
-    }
-  },
-  "collections": {
-    "title": "Collections"
-  },
-  "gift_card": {
-    "add_to_apple_wallet": "Add to Apple Wallet",
-    "card": "Gift card",
-    "expired": "This gift card has expired",
-    "expires_on": "Expires on {{ expires_on }}",
-    "use_at_checkout": "Use this gift card at checkout"
-  },
-  "password": {
-    "title": "This shop is private",
-    "password": "Password",
-    "enter": "Enter"
+  "products": {
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "add_to_cart": "Add to cart",
+    "on_sale": "Sale",
+    "limited_release": "Limited release",
+    "seasonal": "Seasonal color",
+    "new": "New",
+    "low_stock": "Low stock",
+    "in_stock": "In stock",
+    "quantity": "Quantity",
+    "decrease_qty": "Decrease quantity",
+    "increase_qty": "Increase quantity",
+    "view_image": "View image {{ index }}",
+    "capacity": "Capacity",
+    "from_price": "From {{ price }}"
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
+    "placeholder": "Search products, guides, batch IDs…",
     "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "products": "Products",
+    "collections": "Collections",
+    "pages": "Pages",
+    "articles": "Guides",
+    "article": "Guide",
+    "page": "Page",
+    "no_results": "No results found for \"{{ terms }}\". Check the spelling or try a different term.",
+    "view_all_results": "View all results",
+    "results_count": "{{ count }} suggestions found",
+    "results_for": "{{ count }} results for \"{{ terms }}\""
+  },
+  "newsletter": {
+    "success": "Thanks for subscribing. Please check your email to confirm.",
+    "email": "Email address",
+    "placeholder": "Enter your email",
+    "submit": "Subscribe"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "payment_methods": "Payment methods"
+  },
+  "batch": {
+    "current_batch": "Current batch",
+    "batch_id": "Batch ID",
+    "status": "Status",
+    "lab": "Testing laboratory",
+    "test_date": "Test date",
+    "published": "Published",
+    "date": "Date",
+    "product": "Product",
+    "coa": "COA",
+    "view_coa": "View COA",
+    "download_coa": "Download COA",
+    "coa_pending": "Documentation pending",
+    "all_records": "All batch records",
+    "previous_records": "Previous batch records",
+    "archived": "Archived",
+    "search_label": "Search by batch ID or product",
+    "search_placeholder": "Enter a batch ID, e.g. SP-2026-001",
+    "filter_product": "Filter by product",
+    "all_products": "All products",
+    "show_archived": "Include archived batches",
+    "no_results": "No matching batch records",
+    "no_results_text": "Check the batch ID on your label or QR card, or contact us and we will locate the record for you.",
+    "none_published": "No batch records published yet",
+    "none_published_text": "Batch documentation will appear here as records are published."
+  },
+  "byob": {
+    "no_products": "No eligible products are configured for this step yet.",
+    "choose_variant": "Choose an option for {{ title }}",
+    "back": "Back",
+    "next": "Next step",
+    "summary": "Bundle summary",
+    "your_bundle": "Your bundle",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "add_to_cart": "Add Bundle to Cart"
+  },
+  "collections": {
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "all": "All",
+    "sort_by": "Sort by",
+    "empty": "No products yet",
+    "empty_text": "Products will appear here once they are added to this collection.",
+    "byob_hint": "Prefer to pick your own combination?",
+    "byob_button": "Build Your Bundle"
+  },
+  "compare": {
+    "attribute": "Attribute",
+    "intended_user": "Intended user",
+    "pen_type": "Pen type",
+    "setup_size": "Approximate setup size",
+    "cartridges": "Included cartridges",
+    "format": "Reusable or disposable"
+  },
+  "blog": {
+    "all_topics": "All topics",
+    "empty": "Guides are on the way",
+    "empty_text": "The Learning Center will fill up with practical product guides soon.",
+    "back_to": "Back to {{ title }}"
+  },
+  "contact": {
+    "success": "Thanks for reaching out. We will get back to you as soon as possible.",
+    "error": "Please correct the following and try again:",
+    "name": "Name",
+    "email": "Email",
+    "order_number": "Order number",
+    "optional": "optional",
+    "message": "Message",
+    "send": "Send message"
+  },
+  "password": {
+    "eyebrow": "COMING SOON",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "gift_card": {
+    "title": "Gift card for {{ shop }}",
+    "subtext": "Here is your gift card",
+    "initial_value": "Gift card value",
+    "expired": "Expired",
+    "remaining": "{{ balance }} remaining",
+    "shop_link": "Start shopping"
+  },
+  "customer": {
+    "account": "Account",
+    "login": "Log in",
+    "log_out": "Log out",
+    "email": "Email",
+    "password": "Password",
+    "new_password": "New password",
+    "password_confirm": "Confirm password",
+    "forgot_password": "Forgot your password?",
+    "create_account": "Create account",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "reset_password": "Reset password",
+    "reset_password_text": "Enter your email and we will send you a link to reset your password.",
+    "recover_sent": "If that email is registered, a reset link is on its way.",
+    "submit": "Submit",
+    "order_history": "Order history",
+    "no_orders": "You have not placed any orders yet.",
+    "order": "Order",
+    "date": "Date",
+    "payment_status": "Payment status",
+    "fulfillment_status": "Fulfillment status",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "product": "Product",
+    "quantity": "Quantity",
+    "addresses": "Addresses",
+    "manage_addresses": "Manage addresses",
+    "default_address": "Default",
+    "addresses_note": "Address changes are managed through your account profile at checkout.",
+    "back_to_account": "Back to account",
+    "activate_account": "Activate account",
+    "decline": "Decline invitation"
   }
 }

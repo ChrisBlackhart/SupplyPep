@@ -1,316 +1,186 @@
-<byob-builder
-  class="byob section-padding"
-  data-currency="{{ cart.currency.iso_code }}"
-  data-discount-percent="{{ section.settings.bundle_discount_percent | default: 0 }}"
-  {% if section.settings.bundle_discount_code != blank %}data-discount-code="{{ section.settings.bundle_discount_code }}"{% endif %}
->
-  <div class="byob__head stack gap-2">
-    <span class="eyebrow">Build Your Own Bundle</span>
-    <h1>{{ section.settings.heading }}</h1>
-  </div>
+{%- liquid
+  assign col1 = collections[section.settings.collection_1]
+  assign col2 = collections[section.settings.collection_2]
+  assign col3 = collections[section.settings.collection_3]
+-%}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h1>{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
 
-  <ol class="byob__progress cluster gap-4" role="list">
-    <li class="byob__progress-step is-active" data-step-indicator="1">
-      <span class="byob__progress-index technical">01</span> {{ section.settings.step_1_label }}
-    </li>
-    <li class="byob__progress-step" data-step-indicator="2">
-      <span class="byob__progress-index technical">02</span> {{ section.settings.step_2_label }}
-    </li>
-    <li class="byob__progress-step" data-step-indicator="3">
-      <span class="byob__progress-index technical">03</span> {{ section.settings.step_3_label }}
-    </li>
-    <li class="byob__progress-step" data-step-indicator="4">
-      <span class="byob__progress-index technical">04</span> Review
-    </li>
-  </ol>
+    <div data-byob
+      data-discount-type="{{ section.settings.discount_type }}"
+      data-discount-value="{{ section.settings.discount_value }}"
+      data-bundle-name="{{ section.settings.bundle_name | escape }}">
 
-  {%- render 'byob-step',
-    step_number: 1,
-    step_collection: section.settings.step_1_collection,
-    heading: section.settings.step_1_heading,
-    text: section.settings.step_1_text,
-    section_id: section.id
-  -%}
-  {%- render 'byob-step',
-    step_number: 2,
-    step_collection: section.settings.step_2_collection,
-    heading: section.settings.step_2_heading,
-    text: section.settings.step_2_text,
-    section_id: section.id
-  -%}
-  {%- render 'byob-step',
-    step_number: 3,
-    step_collection: section.settings.step_3_collection,
-    heading: section.settings.step_3_heading,
-    text: section.settings.step_3_text,
-    section_id: section.id
-  -%}
+      <ol class="byob-progress" data-byob-progress>
+        <li tabindex="0" aria-label="Step 1: {{ section.settings.step_1_label | escape }}"><span class="step-num">1</span> <span class="step-label">{{ section.settings.step_1_label | escape }}</span></li>
+        <li tabindex="0" aria-label="Step 2: {{ section.settings.step_2_label | escape }}"><span class="step-num">2</span> <span class="step-label">{{ section.settings.step_2_label | escape }}</span></li>
+        <li tabindex="0" aria-label="Step 3: {{ section.settings.step_3_label | escape }}"><span class="step-num">3</span> <span class="step-label">{{ section.settings.step_3_label | escape }}</span></li>
+      </ol>
 
-  <div class="byob__window" data-step="4" hidden>
-    <h2 class="h3">{{ section.settings.review_heading }}</h2>
-    {%- if section.settings.review_text != blank -%}
-      <p class="text-muted">{{ section.settings.review_text }}</p>
-    {%- endif -%}
-
-    <div class="card card--padded stack gap-4">
-      <div class="stack gap-3" data-review-items></div>
-
-      <div class="byob__review-totals stack gap-2">
-        <div class="cluster gap-3 byob__review-row">
-          <span>Subtotal</span>
-          <span class="technical" data-review-subtotal></span>
+      <div class="byob-layout">
+        <div>
+          {%- assign step_collections = '' -%}
+          {%- for i in (1..3) -%}
+            {%- liquid
+              case i
+                when 1
+                  assign step_col = col1
+                  assign step_label = section.settings.step_1_label
+                when 2
+                  assign step_col = col2
+                  assign step_label = section.settings.step_2_label
+                when 3
+                  assign step_col = col3
+                  assign step_label = section.settings.step_3_label
+              endcase
+            -%}
+            <div class="byob-step{% if i == 1 %} is-active{% endif %}" data-byob-step="{{ i }}">
+              <h2 class="h3 byob-step__heading">{{ step_label | escape }}</h2>
+              {%- if step_col == blank or step_col.products.size == 0 -%}
+                <div class="batch-empty">
+                  <p>{{ 'byob.no_products' | t }}</p>
+                </div>
+              {%- else -%}
+                <div class="grid byob-grid">
+                  {%- for product in step_col.products limit: 24 -%}
+                    {%- assign fv = product.selected_or_first_available_variant | default: product.variants.first -%}
+                    <div class="byob-tile" role="button" tabindex="0"
+                      aria-pressed="false"
+                      {% unless product.available %}aria-disabled="true"{% endunless %}
+                      data-product-title="{{ product.title | escape }}"
+                      data-variant-id="{{ fv.id }}"
+                      data-variant-title="{{ fv.title | escape }}"
+                      data-price="{{ fv.price }}"
+                      data-available="{{ fv.available }}"
+                      data-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 240 }}{% endif %}">
+                      <span class="byob-tile__img">
+                        {%- if product.featured_image -%}
+                          {{ product.featured_image | image_url: width: 480 | image_tag: widths: '240, 480', alt: product.title, loading: 'lazy' }}
+                        {%- endif -%}
+                      </span>
+                      <span class="byob-tile__title">{{ product.title | escape }}</span>
+                      <span class="byob-tile__price">
+                        {%- if product.available -%}
+                          {{ product.price | money }}{% if product.price_varies %}+{% endif %}
+                        {%- else -%}
+                          {{ 'products.sold_out' | t }}
+                        {%- endif -%}
+                      </span>
+                      {%- unless product.has_only_default_variant -%}
+                        <select data-byob-variants aria-label="{{ 'byob.choose_variant' | t: title: product.title }}">
+                          {%- for variant in product.variants -%}
+                            <option value="{{ variant.id }}"
+                              data-price="{{ variant.price }}"
+                              data-available="{{ variant.available }}"
+                              data-title="{{ variant.title | escape }}"
+                              {% unless variant.available %}disabled{% endunless %}>
+                              {{ variant.title | escape }} — {{ variant.price | money }}{% unless variant.available %} ({{ 'products.sold_out' | t }}){% endunless %}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                      {%- endunless -%}
+                    </div>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              <div class="byob-step__nav">
+                {%- if i > 1 -%}
+                  <button type="button" class="btn btn--secondary" data-byob-nav="-1">{{ 'byob.back' | t }}</button>
+                {%- else -%}
+                  <span></span>
+                {%- endif -%}
+                {%- if i < 3 -%}
+                  <button type="button" class="btn btn--secondary" data-byob-nav="1">{{ 'byob.next' | t }}</button>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
         </div>
-        <div class="cluster gap-3 byob__review-row" data-review-discount-row hidden>
-          <span data-review-discount-label>Bundle discount</span>
-          <span class="technical" data-review-discount></span>
-        </div>
-        <div class="cluster gap-3 byob__review-row byob__review-row--total">
-          <span class="h4">Bundle total</span>
-          <span class="technical h4" data-review-total></span>
-        </div>
+
+        <aside class="byob-summary" data-byob-summary aria-label="{{ 'byob.summary' | t }}">
+          <button type="button" class="byob-summary__head" data-byob-summary-toggle aria-expanded="false" style="width:100%; border:0; text-align:left; font: inherit; color: inherit;">
+            {{ 'byob.your_bundle' | t }}
+            <span data-byob-total-mini></span>
+          </button>
+          <div class="byob-summary__body">
+            {%- for i in (1..3) -%}
+              {%- liquid
+                case i
+                  when 1
+                    assign slot_label = section.settings.step_1_label
+                  when 2
+                    assign slot_label = section.settings.step_2_label
+                  when 3
+                    assign slot_label = section.settings.step_3_label
+                endcase
+              -%}
+              <div class="byob-summary__slot byob-summary__slot--empty" data-byob-slot="{{ i }}" data-empty-label="{{ slot_label | escape }}">
+                <span class="byob-summary__slot-img">{{ i }}</span>
+                <span class="byob-summary__slot-info">
+                  <span class="byob-summary__slot-title" data-slot-title>{{ slot_label | escape }}</span>
+                  <button type="button" data-slot-remove="{{ forloop.index0 }}" hidden>{{ 'byob.remove' | t }}</button>
+                </span>
+                <span data-slot-price></span>
+              </div>
+            {%- endfor -%}
+            <div class="byob-summary__totals">
+              <div class="byob-summary__row"><span>{{ 'byob.subtotal' | t }}</span><span data-byob-subtotal>$0.00</span></div>
+              <div class="byob-summary__row" data-byob-discount-row hidden style="color: var(--color-success);">
+                <span>{{ section.settings.discount_label | escape }}</span><span data-byob-discount></span>
+              </div>
+              <div class="byob-summary__row byob-summary__row--total"><span>{{ 'byob.total' | t }}</span><span data-byob-total>$0.00</span></div>
+            </div>
+            {%- if section.settings.discount_type != 'none' and section.settings.discount_note != blank -%}
+              <p class="batch-panel__note" style="margin:0;">{{ section.settings.discount_note | escape }}</p>
+            {%- endif -%}
+          </div>
+          <div class="byob-summary__foot">
+            <button type="button" class="btn btn--primary btn--full" data-byob-add disabled aria-disabled="true">
+              {{ 'byob.add_to_cart' | t }}
+            </button>
+            <p class="visually-hidden" role="status" data-byob-status></p>
+          </div>
+        </aside>
       </div>
     </div>
-
-    <div class="byob__nav cluster gap-3">
-      <button type="button" class="btn btn--outline" data-step-back>Back</button>
-      <button type="button" class="btn btn--accent" data-byob-submit>Add bundle to cart</button>
-    </div>
-
-    <p class="text-muted" data-review-error hidden role="alert" style="font-size: var(--text-sm); color: var(--color-danger);"></p>
   </div>
-</byob-builder>
-
-<script src="{{ 'byob-builder.js' | asset_url }}" defer="defer"></script>
-
-{% stylesheet %}
-  .byob__head {
-    margin-bottom: var(--space-6);
-  }
-
-  .byob__progress {
-    list-style: none;
-    padding: 0;
-    margin-bottom: var(--space-8);
-  }
-
-  .byob__progress-step {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--color-foreground-muted);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  .byob__progress-step.is-active {
-    color: var(--color-accent-strong);
-  }
-
-  .byob__progress-step.is-complete {
-    color: var(--color-success);
-  }
-
-  .byob__progress-index {
-    color: var(--color-accent);
-  }
-
-  .byob__options {
-    margin-bottom: var(--space-6);
-  }
-
-  .byob__option {
-    position: relative;
-    cursor: pointer;
-    overflow: hidden;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .byob__option:has(input:checked),
-  .byob__option.is-selected {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
-  }
-
-  .byob__option--unavailable {
-    cursor: not-allowed;
-    opacity: 0.65;
-  }
-
-  .byob__option-media {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    background-color: var(--color-surface-alt);
-  }
-
-  .byob__option-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .byob__soldout {
-    position: absolute;
-    top: var(--space-2);
-    left: var(--space-2);
-  }
-
-  .byob__option:has(input:checked) .byob__option-selected,
-  .byob__option.is-selected .byob__option-selected {
-    display: inline-flex !important;
-  }
-
-  .byob__variant-field select {
-    width: 100%;
-  }
-
-  .byob__review-row {
-    justify-content: space-between;
-  }
-
-  .byob__review-row--total {
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .byob__nav {
-    justify-content: flex-start;
-  }
-
-  .byob__window[hidden] {
-    display: none;
-  }
-{% endstylesheet %}
+</section>
+<script src="{{ 'byob.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
   "name": "Bundle builder",
   "settings": [
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Build Your Own Bundle"
-    },
-    {
-      "type": "header",
-      "content": "Step 1"
-    },
-    {
-      "type": "collection",
-      "id": "step_1_collection",
-      "label": "Step 1 collection"
-    },
-    {
-      "type": "text",
-      "id": "step_1_label",
-      "label": "Step 1 short label (progress bar)",
-      "default": "Item 1"
-    },
-    {
-      "type": "text",
-      "id": "step_1_heading",
-      "label": "Step 1 heading",
-      "default": "Choose your device"
-    },
-    {
-      "type": "textarea",
-      "id": "step_1_text",
-      "label": "Step 1 text",
-      "default": "Select a pen or device to start your bundle."
-    },
-    {
-      "type": "header",
-      "content": "Step 2"
-    },
-    {
-      "type": "collection",
-      "id": "step_2_collection",
-      "label": "Step 2 collection"
-    },
-    {
-      "type": "text",
-      "id": "step_2_label",
-      "label": "Step 2 short label (progress bar)",
-      "default": "Item 2"
-    },
-    {
-      "type": "text",
-      "id": "step_2_heading",
-      "label": "Step 2 heading",
-      "default": "Choose your cartridge"
-    },
-    {
-      "type": "textarea",
-      "id": "step_2_text",
-      "label": "Step 2 text",
-      "default": "Select a sterile cartridge for your bundle."
-    },
-    {
-      "type": "header",
-      "content": "Step 3"
-    },
-    {
-      "type": "collection",
-      "id": "step_3_collection",
-      "label": "Step 3 collection"
-    },
-    {
-      "type": "text",
-      "id": "step_3_label",
-      "label": "Step 3 short label (progress bar)",
-      "default": "Item 3"
-    },
-    {
-      "type": "text",
-      "id": "step_3_heading",
-      "label": "Step 3 heading",
-      "default": "Add a supply"
-    },
-    {
-      "type": "textarea",
-      "id": "step_3_text",
-      "label": "Step 3 text",
-      "default": "Round out your bundle with a filling or research supply."
-    },
-    {
-      "type": "header",
-      "content": "Review & discount"
-    },
-    {
-      "type": "text",
-      "id": "review_heading",
-      "label": "Review heading",
-      "default": "Review your bundle"
-    },
-    {
-      "type": "textarea",
-      "id": "review_text",
-      "label": "Review text",
-      "default": "Confirm your three selections before adding this bundle to your cart."
-    },
-    {
-      "type": "range",
-      "id": "bundle_discount_percent",
-      "label": "Bundle discount (display only)",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "%",
-      "default": 0,
-      "info": "Shown on the review step. Leave at 0 for no discount. To actually apply it at checkout, also enter a matching discount code below."
-    },
-    {
-      "type": "text",
-      "id": "bundle_discount_code",
-      "label": "Bundle discount code",
-      "info": "Optional. If set, this code is applied when the bundle is added to cart. Must match a real discount code you have created in Shopify."
-    }
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "BUILD YOUR BUNDLE" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your own research bundle." },
+    { "type": "textarea", "id": "text", "label": "Supporting text", "default": "Choose one item in each step to create a custom three-item bundle." },
+    { "type": "text", "id": "bundle_name", "label": "Bundle name in cart", "default": "Custom Research Bundle" },
+    { "type": "header", "content": "Steps" },
+    { "type": "text", "id": "step_1_label", "label": "Step 1 heading", "default": "Choose your first item" },
+    { "type": "collection", "id": "collection_1", "label": "Step 1 collection" },
+    { "type": "text", "id": "step_2_label", "label": "Step 2 heading", "default": "Choose your second item" },
+    { "type": "collection", "id": "collection_2", "label": "Step 2 collection" },
+    { "type": "text", "id": "step_3_label", "label": "Step 3 heading", "default": "Choose your final item" },
+    { "type": "collection", "id": "collection_3", "label": "Step 3 collection" },
+    { "type": "header", "content": "Bundle discount display", "info": "This controls the estimate shown in the summary. The actual discount must be configured as a Shopify automatic discount so it applies at checkout." },
+    { "type": "select", "id": "discount_type", "label": "Discount type", "options": [
+      { "value": "none", "label": "No discount" },
+      { "value": "percent", "label": "Percentage" },
+      { "value": "fixed", "label": "Fixed amount" }
+    ], "default": "none" },
+    { "type": "range", "id": "discount_value", "min": 0, "max": 50, "step": 1, "label": "Discount value (% or $)", "default": 0 },
+    { "type": "text", "id": "discount_label", "label": "Discount label", "default": "Bundle savings" },
+    { "type": "text", "id": "discount_note", "label": "Discount note", "default": "Savings applied at checkout." }
   ],
-  "presets": [
-    {
-      "name": "Bundle builder"
-    }
-  ]
+  "presets": [{ "name": "Bundle builder" }]
 }
 {% endschema %}

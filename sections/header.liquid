@@ -1,297 +1,139 @@
-<header class="site-header">
-  <div class="site-header__row">
-    <button type="button" class="site-header__menu-toggle" data-nav-toggle aria-haspopup="dialog" aria-controls="MobileNav-{{ section.id }}">
-      {% render 'icon', name: 'menu' %}
-      <span class="visually-hidden">Menu</span>
+<div class="header-wrapper{% if section.settings.sticky %} is-sticky{% endif %}">
+  <header class="header container" style="--logo-width: {{ settings.logo_width }}px;">
+    <button type="button" class="header__icon-btn header__menu-toggle" data-drawer-open="MenuDrawer" aria-label="{{ 'general.menu' | t }}">
+      {% render 'icon', name: 'menu', size: 24 %}
     </button>
 
-    <a href="{{ routes.root_url }}" class="site-header__logo">
-      {%- if section.settings.logo -%}
-        <img
-          src="{{ section.settings.logo | image_url: width: 320 }}"
-          alt="{{ shop.name }}"
-          width="{{ section.settings.logo.width }}"
-          height="{{ section.settings.logo.height }}"
-          loading="eager"
-        >
+    <a href="{{ routes.root_url }}" class="header__logo">
+      {%- if settings.logo -%}
+        {{ settings.logo | image_url: width: 520 | image_tag: widths: '260, 520', alt: shop.name, loading: 'eager', class: 'header__logo-img' }}
       {%- else -%}
-        <span class="site-header__wordmark">{{ shop.name }}</span>
+        <span class="header__logo-text">{{ shop.name }}</span>
       {%- endif -%}
     </a>
 
-    <nav class="site-header__nav" aria-label="Main menu">
+    <nav class="header__nav" aria-label="{{ 'general.main_navigation' | t }}">
       {%- for link in section.settings.menu.links -%}
-        {%- if link.links != blank -%}
-          <details class="site-header__dropdown">
-            <summary>
-              {{ link.title }}
-              {% render 'icon', name: 'chevron-down', class: 'site-header__dropdown-caret' %}
+        {%- if link.links.size > 0 -%}
+          <details class="header__dropdown">
+            <summary class="header__nav-link{% if link.current or link.child_current %} is-active{% endif %}" aria-expanded="false">
+              {{ link.title | escape }}
+              {% render 'icon', name: 'caret', size: 12 %}
             </summary>
-            <div class="site-header__dropdown-panel">
+            <ul class="header__submenu">
               {%- for child in link.links -%}
-                <a href="{{ child.url }}">{{ child.title }}</a>
+                <li><a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a></li>
               {%- endfor -%}
-            </div>
+            </ul>
           </details>
         {%- else -%}
-          <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          <a href="{{ link.url }}" class="header__nav-link{% if link.current %} is-active{% endif %}"{% if link.current %} aria-current="page"{% endif %}>
+            {{ link.title | escape }}
+          </a>
         {%- endif -%}
       {%- endfor -%}
     </nav>
 
-    <div class="site-header__actions">
-      <a href="{{ routes.search_url }}" class="site-header__action" aria-label="Search">
-        {% render 'icon', name: 'search' %}
-      </a>
-
+    <div class="header__icons">
+      <button type="button" class="header__icon-btn" data-drawer-open="SearchDrawer" aria-label="{{ 'search.title' | t }}">
+        {% render 'icon', name: 'search', size: 22 %}
+      </button>
       {%- if shop.customer_accounts_enabled -%}
-        <shopify-account menu="{{ section.settings.customer_account_menu }}" class="site-header__action">
-          {{ 'icon-account.svg' | inline_asset_content }}
-        </shopify-account>
+        <a class="header__icon-btn" href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}" aria-label="{{ 'general.account' | t }}">
+          {% render 'icon', name: 'account', size: 22 %}
+        </a>
       {%- endif -%}
-
-      <a href="{{ routes.cart_url }}" class="site-header__action site-header__cart" aria-label="Cart">
-        {{ 'icon-cart.svg' | inline_asset_content }}
-        {%- if cart.item_count > 0 -%}
-          <span class="site-header__cart-count">{{ cart.item_count }}</span>
-        {%- endif -%}
-      </a>
+      {%- if settings.cart_type == 'drawer' -%}
+        <button type="button" class="header__icon-btn" data-drawer-open="CartDrawer" aria-label="{{ 'cart.title' | t }} ({{ cart.item_count }})">
+          {% render 'icon', name: 'cart', size: 22 %}
+          <span class="cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+        </button>
+      {%- else -%}
+        <a class="header__icon-btn" href="{{ routes.cart_url }}" aria-label="{{ 'cart.title' | t }} ({{ cart.item_count }})">
+          {% render 'icon', name: 'cart', size: 22 %}
+          <span class="cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+        </a>
+      {%- endif -%}
     </div>
-  </div>
+  </header>
+</div>
 
-  <dialog id="MobileNav-{{ section.id }}" class="site-header__mobile-nav" scroll-lock>
-    <div class="site-header__mobile-nav-head">
-      <span class="site-header__wordmark">{{ shop.name }}</span>
-      <button type="button" data-nav-close aria-label="Close menu">
-        {% render 'icon', name: 'close' %}
+{%- comment -%} Mobile menu drawer {%- endcomment -%}
+<div class="drawer" id="MenuDrawer" hidden>
+  <button class="drawer__overlay" tabindex="-1" aria-hidden="true" data-drawer-close></button>
+  <div class="drawer__panel drawer__panel--left" role="dialog" aria-modal="true" aria-label="{{ 'general.menu' | t }}">
+    <div class="drawer__header">
+      <p class="drawer__title">{{ 'general.menu' | t }}</p>
+      <button type="button" class="drawer__close" data-drawer-close aria-label="{{ 'general.close' | t }}">
+        {% render 'icon', name: 'close', size: 22 %}
       </button>
     </div>
-    <nav class="stack gap-4" aria-label="Main menu (mobile)">
-      {%- for link in section.settings.menu.links -%}
-        {%- if link.links != blank -%}
-          <details>
-            <summary>{{ link.title }} {% render 'icon', name: 'chevron-down' %}</summary>
-            <div class="stack gap-3">
-              {%- for child in link.links -%}
-                <a href="{{ child.url }}">{{ child.title }}</a>
-              {%- endfor -%}
-            </div>
-          </details>
-        {%- else -%}
-          <a href="{{ link.url }}">{{ link.title }}</a>
+    <div class="drawer__body">
+      <ul class="mobile-nav">
+        {%- for link in section.settings.menu.links -%}
+          <li>
+            {%- if link.links.size > 0 -%}
+              <details>
+                <summary>
+                  {{ link.title | escape }}
+                  {% render 'icon', name: 'caret', size: 14 %}
+                </summary>
+                <ul>
+                  <li><a href="{{ link.url }}">{{ 'general.view_all' | t }}</a></li>
+                  {%- for child in link.links -%}
+                    <li><a href="{{ child.url }}">{{ child.title | escape }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}">
+                {{ link.title | escape }}
+                {% render 'icon', name: 'arrow', size: 16 %}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      <div class="mobile-nav__utility">
+        {%- if shop.customer_accounts_enabled -%}
+          <a class="btn btn--secondary" href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}">
+            {% render 'icon', name: 'account', size: 18 %} {{ 'general.account' | t }}
+          </a>
         {%- endif -%}
-      {%- endfor -%}
-    </nav>
-  </dialog>
-</header>
+      </div>
+    </div>
+  </div>
+</div>
 
-<script src="{{ 'header.js' | asset_url }}" defer="defer"></script>
-
-{% stylesheet %}
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background-color: var(--color-background);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .site-header__row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    padding-block: var(--space-4);
-  }
-
-  .site-header__menu-toggle {
-    display: none;
-    background: none;
-    border: none;
-    padding: var(--space-2);
-    color: var(--color-foreground);
-    cursor: pointer;
-  }
-
-  .site-header__logo {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    margin-right: auto;
-  }
-
-  .site-header__logo img {
-    max-height: 2.75rem;
-    width: auto;
-  }
-
-  .site-header__nav {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-  }
-
-  .site-header__nav > a,
-  .site-header__nav summary {
-    text-decoration: none;
-    color: var(--color-foreground);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-
-  .site-header__nav summary::-webkit-details-marker { display: none; }
-
-  .site-header__nav > a:hover,
-  .site-header__nav summary:hover {
-    color: var(--color-accent-strong);
-  }
-
-  .site-header__dropdown {
-    position: relative;
-  }
-
-  .site-header__dropdown-caret {
-    width: 0.85em;
-    height: 0.85em;
-  }
-
-  .site-header__dropdown-panel {
-    position: absolute;
-    top: calc(100% + var(--space-3));
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    min-width: 12rem;
-    padding: var(--space-3);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-  }
-
-  .site-header__dropdown-panel a {
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    color: var(--color-foreground);
-    font-size: var(--text-sm);
-  }
-
-  .site-header__dropdown-panel a:hover {
-    background-color: var(--color-surface-alt);
-  }
-
-  .site-header__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .site-header__action {
-    position: relative;
-    display: flex;
-    color: var(--color-foreground);
-    text-decoration: none;
-  }
-
-  .site-header__action svg,
-  .site-header__action .icon {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-
-  .site-header__cart-count {
-    position: absolute;
-    top: -0.4rem;
-    right: -0.5rem;
-    min-width: 1.1rem;
-    height: 1.1rem;
-    padding: 0 0.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-accent);
-    color: #fff;
-    font-size: 0.65rem;
-    font-weight: 700;
-    border-radius: var(--radius-pill);
-  }
-
-  .site-header__mobile-nav {
-    border: none;
-    padding: var(--space-6);
-    margin: 0;
-    inset: 0 auto 0 0;
-    height: 100%;
-    max-height: 100%;
-    width: min(22rem, 85vw);
-    background-color: var(--color-background);
-  }
-
-  .site-header__mobile-nav::backdrop {
-    background-color: rgba(22, 33, 44, 0.4);
-  }
-
-  .site-header__mobile-nav-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--space-6);
-  }
-
-  .site-header__mobile-nav-head button {
-    background: none;
-    border: none;
-    color: var(--color-foreground);
-    cursor: pointer;
-  }
-
-  .site-header__mobile-nav nav a,
-  .site-header__mobile-nav nav summary {
-    text-decoration: none;
-    color: var(--color-foreground);
-    font-weight: 600;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .site-header__mobile-nav nav summary::-webkit-details-marker { display: none; }
-
-  @media screen and (max-width: 989px) {
-    .site-header__menu-toggle {
-      display: flex;
-    }
-    .site-header__nav {
-      display: none;
-    }
-  }
-{% endstylesheet %}
+{%- comment -%} Search drawer {%- endcomment -%}
+<div class="drawer" id="SearchDrawer" hidden>
+  <button class="drawer__overlay" tabindex="-1" aria-hidden="true" data-drawer-close></button>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'search.title' | t }}">
+    <div class="drawer__header">
+      <p class="drawer__title">{{ 'search.title' | t }}</p>
+      <button type="button" class="drawer__close" data-drawer-close aria-label="{{ 'general.close' | t }}">
+        {% render 'icon', name: 'close', size: 22 %}
+      </button>
+    </div>
+    <div class="drawer__body" data-predictive-search>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+        <label for="DrawerSearchInput" class="visually-hidden">{{ 'search.placeholder' | t }}</label>
+        <input type="search" id="DrawerSearchInput" name="q" placeholder="{{ 'search.placeholder' | t }}" autocomplete="off">
+        <button type="submit" class="btn btn--primary" aria-label="{{ 'search.submit' | t }}">
+          {% render 'icon', name: 'search', size: 18 %}
+        </button>
+      </form>
+      <div class="predictive-results" data-predictive-results aria-live="polite"></div>
+    </div>
+  </div>
+</div>
 
 {% schema %}
 {
-  "name": "t:general.header",
+  "name": "Header",
   "settings": [
-    {
-      "type": "image_picker",
-      "id": "logo",
-      "label": "Logo"
-    },
-    {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:labels.menu",
-      "default": "main-menu"
-    },
-    {
-      "type": "link_list",
-      "id": "customer_account_menu",
-      "label": "t:labels.customer_account_menu",
-      "default": "customer-account-main-menu"
-    }
+    { "type": "link_list", "id": "menu", "label": "Main menu", "default": "main-menu" },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": true }
   ]
 }
 {% endschema %}

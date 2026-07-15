@@ -1,0 +1,65 @@
+{%- comment -%}
+  Renders one COA batch record (coa_batch metaobject).
+  Usage: {% render 'batch-record-card', record: metaobject %}
+{%- endcomment -%}
+{%- liquid
+  assign batch_id = record.batch_number.value
+  assign status = record.status.value | default: 'Status not published'
+  assign coa = record.coa_file.value
+  assign record_date = record.date_published.value | default: record.test_date.value
+  assign is_archived = false
+  if record.archived.value == true or record.archived.value == 'true'
+    assign is_archived = true
+  endif
+-%}
+<div class="batch-record-card" id="batch-{{ batch_id | handle }}"
+  data-batch-record
+  data-batch-id="{{ batch_id | escape }}"
+  data-batch-product="{{ record.product_title.value | escape }}"
+  data-batch-status="{{ status | escape }}"
+  data-batch-archived="{{ is_archived }}">
+  <div style="display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; flex-wrap:wrap;">
+    <p class="batch-record-card__id">{{ batch_id }}</p>
+    <span class="badge {% if is_archived %}badge--muted{% elsif status contains 'Pass' or status contains 'Verified' or status contains 'Complete' %}badge--success{% else %}badge--soft{% endif %}">
+      {%- if is_archived %}{{ 'batch.archived' | t }}{% else %}{{ status }}{% endif -%}
+    </span>
+  </div>
+  <dl class="batch-meta" style="margin:0;">
+    {%- if record.product_title.value != blank -%}
+      <div class="batch-meta__item">
+        <dt>{{ 'batch.product' | t }}</dt>
+        <dd>
+          {%- if record.product.value -%}
+            <a href="{{ record.product.value.url }}">{{ record.product_title.value }}</a>
+          {%- else -%}
+            {{ record.product_title.value }}
+          {%- endif -%}
+        </dd>
+      </div>
+    {%- endif -%}
+    {%- if record.lab_name.value != blank -%}
+      <div class="batch-meta__item"><dt>{{ 'batch.lab' | t }}</dt><dd>{{ record.lab_name.value }}</dd></div>
+    {%- endif -%}
+    {%- if record.test_date.value != blank -%}
+      <div class="batch-meta__item"><dt>{{ 'batch.test_date' | t }}</dt><dd>{{ record.test_date.value | date: '%B %-d, %Y' }}</dd></div>
+    {%- endif -%}
+    {%- if record_date != blank -%}
+      <div class="batch-meta__item"><dt>{{ 'batch.published' | t }}</dt><dd>{{ record_date | date: '%B %-d, %Y' }}</dd></div>
+    {%- endif -%}
+  </dl>
+  {%- if record.summary.value != blank -%}
+    <p class="batch-panel__note">{{ record.summary.value }}</p>
+  {%- endif -%}
+  <div class="batch-panel__actions">
+    {%- if coa and coa.url -%}
+      <a class="btn btn--sm btn--outline-navy" href="{{ coa.url }}" target="_blank" rel="noopener">
+        {% render 'icon', name: 'document', size: 16 %} {{ 'batch.view_coa' | t }}
+      </a>
+      <a class="btn btn--sm btn--secondary" href="{{ coa.url }}" download>
+        {% render 'icon', name: 'download', size: 16 %} {{ 'batch.download_coa' | t }}
+      </a>
+    {%- else -%}
+      <span class="badge badge--muted">{{ 'batch.coa_pending' | t }}</span>
+    {%- endif -%}
+  </div>
+</div>

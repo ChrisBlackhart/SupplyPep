@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "main": {
+      "type": "faq",
+      "blocks": {
+        "cat_packs": { "type": "category", "settings": { "title": "Curated packs" } },
+        "q_packs_1": {
+          "type": "question",
+          "settings": {
+            "question": "What is a curated pack?",
+            "answer": "<p>Curated packs combine compatible SupplyPep supplies into one practical setup, so you do not have to build an order one item at a time. Every pack lists exactly what is included on its product page.</p>"
+          }
+        },
+        "q_packs_2": {
+          "type": "question",
+          "settings": {
+            "question": "Which pack should I start with?",
+            "answer": "<p>The Pen Curious Pack is a simple introduction to the disposable pen format. The Weekly Warrior Pack is a reusable pen setup with essential supporting supplies for ongoing research. The comparison section on the Curated Packs page shows the differences at a glance.</p>"
+          }
+        },
+        "cat_byob": { "type": "category", "settings": { "title": "Build Your Bundle" } },
+        "q_byob_1": {
+          "type": "question",
+          "settings": {
+            "question": "How does Build Your Bundle work?",
+            "answer": "<p>Choose one item in each of the three steps to create a custom three-item bundle. Your selections stay visible in the bundle summary, and all three items are added to your cart together as a named bundle.</p>"
+          }
+        },
+        "q_byob_2": {
+          "type": "question",
+          "settings": {
+            "question": "Can I remove or change a bundle after adding it to the cart?",
+            "answer": "<p>Yes. Bundles appear as a grouped set in your cart with a remove option, and you can rebuild a bundle from the Build Your Bundle page at any time.</p>"
+          }
+        },
+        "cat_batch": { "type": "category", "settings": { "title": "Batch documentation" } },
+        "q_batch_1": {
+          "type": "question",
+          "settings": {
+            "question": "How do I find documentation for my batch?",
+            "answer": "<p>Visit the Testing &amp; COAs page and enter the batch ID printed on your product label or QR card. Applicable products also show their current batch record directly on the product page.</p>"
+          }
+        },
+        "cat_orders": { "type": "category", "settings": { "title": "Orders and shipping" } },
+        "q_orders_1": {
+          "type": "question",
+          "settings": {
+            "question": "When will my order ship?",
+            "answer": "<p>Orders placed before 11 AM ET ship the same business day.</p>"
+          }
+        },
+        "q_orders_2": {
+          "type": "question",
+          "settings": {
+            "question": "How can I get help with an order?",
+            "answer": "<p>Send us a message through the contact page and include your order number so we can look it up quickly.</p>"
+          }
+        }
+      },
+      "block_order": ["cat_packs", "q_packs_1", "q_packs_2", "cat_byob", "q_byob_1", "q_byob_2", "cat_batch", "q_batch_1", "cat_orders", "q_orders_1", "q_orders_2"],
+      "settings": {
+        "eyebrow": "SUPPORT",
+        "heading": "Frequently asked questions"
+      }
+    }
+  },
+  "order": ["main"]
+}

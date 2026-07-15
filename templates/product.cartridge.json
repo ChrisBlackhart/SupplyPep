@@ -1,23 +1,39 @@
 {
   "sections": {
     "main": {
-      "type": "product",
+      "type": "main-product",
       "blocks": {
-        "title": { "type": "title", "settings": { "show_vendor": false } },
+        "badges": { "type": "badges", "settings": {} },
+        "title": { "type": "title", "settings": {} },
         "price": { "type": "price", "settings": {} },
-        "batch_coa": { "type": "batch_coa", "settings": {} },
+        "availability": { "type": "availability", "settings": {} },
+        "summary": { "type": "summary", "settings": { "full_description": true } },
         "variant_picker": { "type": "variant_picker", "settings": {} },
-        "spec_table": { "type": "spec_table", "settings": { "heading": "Cartridge specifications" } },
-        "quantity": { "type": "quantity_selector", "settings": {} },
-        "buy_buttons": { "type": "buy_buttons", "settings": {} },
-        "description": { "type": "description", "settings": {} },
-        "trust_strip": { "type": "trust_strip", "settings": {} }
+        "quantity": { "type": "quantity", "settings": {} },
+        "buy": { "type": "buy_buttons", "settings": {} },
+        "shipping": { "type": "shipping_cutoff", "settings": {} },
+        "batch": {
+          "type": "batch_panel",
+          "settings": {
+            "heading": "Batch documentation available",
+            "note": "This product is currently shipping from the batch shown below. Documentation is linked directly to the applicable batch record."
+          }
+        },
+        "specs": {
+          "type": "accordion",
+          "settings": { "heading": "Cartridge specifications", "source": "specifications", "open": true }
+        },
+        "compatibility": {
+          "type": "accordion",
+          "settings": { "heading": "Compatibility", "source": "compatibility", "open": false }
+        }
       },
-      "block_order": ["title", "price", "batch_coa", "variant_picker", "spec_table", "quantity", "buy_buttons", "description", "trust_strip"],
-      "settings": {}
+      "block_order": ["badges", "title", "price", "availability", "summary", "variant_picker", "quantity", "buy", "shipping", "batch", "specs", "compatibility"]
+    },
+    "related": {
+      "type": "related-products",
+      "settings": { "eyebrow": "KEEP RESEARCHING", "heading": "You may also need", "limit": 3 }
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "related"]
 }

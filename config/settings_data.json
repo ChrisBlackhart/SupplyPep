@@ -1,16 +1,31 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "current": {
-    "type_primary_font": "inter_n4",
-    "type_technical_font": "ibm_plex_mono_n5",
-    "coa_lookup_url": "/pages/batch-coa-lookup"
+    "logo_width": 160,
+    "color_navy": "#061B3A",
+    "color_text": "#0B1F3A",
+    "color_background": "#FFFFFF",
+    "color_background_warm": "#FAFAF8",
+    "color_surface": "#F3F5F7",
+    "color_border": "#DDE2E8",
+    "color_gold": "#C9942E",
+    "color_blue_pale": "#EAF2FA",
+    "color_success": "#2F7D4A",
+    "color_error": "#B42318",
+    "type_heading_font": "poppins_n6",
+    "type_body_font": "assistant_n4",
+    "heading_scale": 100,
+    "page_width": 1200,
+    "section_spacing": 72,
+    "corner_radius": 4,
+    "card_show_vendor": false,
+    "card_show_badges": true,
+    "card_show_low_stock": false,
+    "cart_type": "drawer",
+    "cart_show_note": true,
+    "cart_show_addons": false,
+    "show_shipping_cutoff": true,
+    "shipping_cutoff_text": "Orders placed before 11 AM ET ship the same business day.",
+    "batch_disclaimer": "Documentation is linked directly to the applicable batch record.",
+    "batch_lookup_page": "batch-coa-lookup"
   }
 }

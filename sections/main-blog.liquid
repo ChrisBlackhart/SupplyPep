@@ -1,0 +1,63 @@
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      <h1>{{ section.settings.heading | default: blog.title | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if blog.tags.size > 0 -%}
+      <div class="batch-lookup__filters">
+        <a class="badge {% if current_tags == blank %}badge{% else %}badge--outline{% endif %}" href="{{ blog.url }}">{{ 'blog.all_topics' | t }}</a>
+        {%- for tag in blog.all_tags -%}
+          <a class="badge {% if current_tags contains tag %}badge{% else %}badge--outline{% endif %}" href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- paginate blog.articles by 12 -%}
+      {%- if blog.articles.size == 0 -%}
+        <div class="batch-empty">
+          <h2 class="h3">{{ 'blog.empty' | t }}</h2>
+          <p>{{ 'blog.empty_text' | t }}</p>
+        </div>
+      {%- else -%}
+        <ul class="grid" role="list" style="list-style:none; padding:0; margin:0; --cols-desktop: 3;">
+          {%- for article in blog.articles -%}
+            <li>
+              <article class="card">
+                {%- if article.image -%}
+                  <div class="card__media article-card__img">
+                    {{ article.image | image_url: width: 800 | image_tag: widths: '400, 800', sizes: '(min-width: 990px) 33vw, 92vw', alt: article.image.alt | default: article.title, loading: 'lazy' }}
+                  </div>
+                {%- endif -%}
+                <div class="card__body">
+                  {%- if article.tags.size > 0 -%}
+                    <span class="badge badge--soft" style="align-self:flex-start;">{{ article.tags.first }}</span>
+                  {%- endif -%}
+                  <h2 class="card__title"><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+                  <p class="card__desc">{{ article.excerpt_or_content | strip_html | truncate: 130 }}</p>
+                  <p class="article-card__meta">{{ article.published_at | date: '%B %-d, %Y' }}</p>
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Blog",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "LEARN" },
+    { "type": "text", "id": "heading", "label": "Custom heading", "info": "Leave blank to use the blog title." },
+    { "type": "textarea", "id": "text", "label": "Supporting text" }
+  ]
+}
+{% endschema %}

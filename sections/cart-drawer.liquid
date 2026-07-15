@@ -1,0 +1,85 @@
+<div class="drawer" id="CartDrawer" hidden>
+  <button class="drawer__overlay" tabindex="-1" aria-hidden="true" data-drawer-close></button>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="{{ 'cart.title' | t }}" data-cart-container>
+    <div class="drawer__header">
+      <p class="drawer__title">{{ 'cart.title' | t }} (<span data-cart-count>{{ cart.item_count }}</span>)</p>
+      <button type="button" class="drawer__close" data-drawer-close aria-label="{{ 'general.close' | t }}">
+        {% render 'icon', name: 'close', size: 22 %}
+      </button>
+    </div>
+
+    {%- if cart.item_count == 0 -%}
+      <div class="drawer__body">
+        <div class="cart-empty" style="padding: 4rem 0;">
+          <h3>{{ 'cart.empty' | t }}</h3>
+          <p class="text-soft">{{ 'cart.empty_text' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary" data-drawer-close-ignore>{{ 'cart.continue_shopping' | t }}</a>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="drawer__body">
+        {% render 'cart-lines', cart: cart %}
+
+        {%- if settings.cart_show_addons and settings.cart_addons_collection != blank -%}
+          {%- assign addons = collections[settings.cart_addons_collection] -%}
+          {%- if addons.products.size > 0 -%}
+            <div class="cart-addons">
+              <p class="cart-addons__title">{{ 'cart.addons_title' | t }}</p>
+              {%- assign shown = 0 -%}
+              {%- for addon in addons.products limit: 6 -%}
+                {%- if shown >= 3 %}{% break %}{% endif -%}
+                {%- assign in_cart = false -%}
+                {%- for item in cart.items -%}
+                  {%- if item.product_id == addon.id %}{% assign in_cart = true %}{% break %}{% endif -%}
+                {%- endfor -%}
+                {%- if in_cart == false and addon.available -%}
+                  {%- assign shown = shown | plus: 1 -%}
+                  <div class="cart-addon">
+                    {%- if addon.featured_image -%}
+                      {{ addon.featured_image | image_url: width: 96 | image_tag: alt: addon.title, loading: 'lazy' }}
+                    {%- endif -%}
+                    <div class="cart-addon__info">
+                      <a class="cart-line__title" href="{{ addon.url }}">{{ addon.title | escape }}</a>
+                      <p class="cart-line__meta">{{ addon.price | money }}</p>
+                    </div>
+                    <button type="button" class="btn btn--sm btn--secondary" data-quick-add="{{ addon.selected_or_first_available_variant.id }}" data-quick-add-stay>
+                      {{ 'cart.add' | t }}
+                    </button>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      <div class="drawer__footer">
+        <div class="cart-summary__row cart-summary__row--total" style="margin-bottom: 0.6rem;">
+          <span>{{ 'cart.subtotal' | t }}</span>
+          <span>{{ cart.total_price | money }}</span>
+        </div>
+        {%- if cart.cart_level_discount_applications.size > 0 -%}
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="cart-summary__row" style="color: var(--color-success);">
+              <span>{{ discount.title }}</span>
+              <span>-{{ discount.total_allocated_amount | money }}</span>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+        <p class="cart-summary__note">{{ 'cart.taxes_note' | t }}</p>
+        <div style="display:grid; gap:0.8rem;">
+          <button type="submit" form="CartDrawerForm" class="btn btn--primary btn--full" name="checkout">{{ 'cart.checkout' | t }}</button>
+          <a href="{{ routes.cart_url }}" class="btn btn--secondary btn--full">{{ 'cart.view_cart' | t }}</a>
+        </div>
+        <form action="{{ routes.cart_url }}" method="post" id="CartDrawerForm"></form>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": []
+}
+{% endschema %}

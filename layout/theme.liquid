@@ -1,37 +1,114 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
-    {% # Inlined CSS Variables %}
-    {% render 'css-variables' %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_navy }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
 
-    {% comment %}
-      Font preloading:
-      1. Preconnect to font CDN for faster connection
-      2. Preload only the critical font variant (base weight)
-      3. Additional variants load on-demand via @font-face
-    {% endcomment %}
-    {% unless settings.type_primary_font.system? %}
-      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
 
-      {% comment %} Preload the base font variant for initial page render {% endcomment %}
-      {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
-    {% endunless %}
+    <title>
+      {{- page_title -}}
+      {%- if current_tags %} &ndash; {{ 'general.meta.tags' | t: tags: current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
 
-    {% # Load and preload the critical CSS %}
-    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
-    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
 
-    {% # Social, title, etc. %}
     {% render 'meta-tags' %}
+
+    {%- unless settings.type_body_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endunless -%}
+    {%- unless settings.type_heading_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_heading_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endunless -%}
+
+    {% style %}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+      {%- assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold' -%}
+      {%- if body_font_bold -%}{{ body_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+      :root {
+        --font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-weight: {{ settings.type_body_font.weight }};
+        --font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+        --font-heading-weight: {{ settings.type_heading_font.weight | at_least: 600 }};
+        --heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+
+        --color-navy: {{ settings.color_navy }};
+        --color-navy-rgb: {{ settings.color_navy | color_to_rgb | remove: 'rgb(' | remove: ')' }};
+        --color-text: {{ settings.color_text }};
+        --color-text-soft: {{ settings.color_text | color_mix: '#7A8699', 42 | default: '#51607A' }};
+        --color-bg: {{ settings.color_background }};
+        --color-bg-warm: {{ settings.color_background_warm }};
+        --color-surface: {{ settings.color_surface }};
+        --color-border: {{ settings.color_border }};
+        --color-gold: {{ settings.color_gold }};
+        --color-gold-soft: {{ settings.color_gold | color_mix: '#FFFFFF', 88 | default: '#F7EEDD' }};
+        --color-blue-pale: {{ settings.color_blue_pale }};
+        --color-success: {{ settings.color_success }};
+        --color-error: {{ settings.color_error }};
+        --color-on-navy: #FFFFFF;
+
+        --page-width: {{ settings.page_width }}px;
+        --gutter: 20px;
+        --radius: {{ settings.corner_radius }}px;
+        --radius-lg: {{ settings.corner_radius | times: 2 | at_least: 6 }}px;
+        --shadow-soft: 0 1px 2px rgba(6, 27, 58, 0.05), 0 6px 24px -8px rgba(6, 27, 58, 0.10);
+        --section-pad: {{ settings.section_spacing }}px;
+      }
+      @media (min-width: 750px) {
+        :root { --gutter: 40px; }
+      }
+    {% endstyle %}
+
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'global.js' | asset_url }}" defer></script>
 
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="template-{{ request.page_type | handle }}">
+    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
     {% sections 'header-group' %}
 
-    {{ content_for_layout }}
+    <main id="MainContent" class="main-content" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
     {% sections 'footer-group' %}
+
+    {% section 'cart-drawer' %}
+
+    <div aria-live="polite" role="status" class="visually-hidden" id="LiveRegion"></div>
+
+    <script>
+      window.themeStrings = {
+        addedToCart: {{ 'cart.added' | t | json }},
+        cartError: {{ 'cart.error' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        unavailable: {{ 'products.unavailable' | t | json }},
+        addToCart: {{ 'products.add_to_cart' | t | json }},
+        loading: {{ 'general.loading' | t | json }},
+        resultsCount: {{ 'search.results_count' | t: count: '[count]' | json }}
+      };
+      window.themeRoutes = {
+        cart_add_url: {{ routes.cart_add_url | json }},
+        cart_change_url: {{ routes.cart_change_url | json }},
+        cart_update_url: {{ routes.cart_update_url | json }},
+        cart_url: {{ routes.cart_url | json }},
+        predictive_search_url: {{ routes.predictive_search_url | json }}
+      };
+    </script>
   </body>
 </html>

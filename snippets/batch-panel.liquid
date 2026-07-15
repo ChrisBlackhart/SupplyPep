@@ -1,0 +1,111 @@
+{%- comment -%}
+  Product-page batch documentation panel.
+  Reads product.metafields.custom.current_coa (coa_batch reference)
+  and product.metafields.custom.coa_records (list of coa_batch references).
+  Usage: {% render 'batch-panel', product: product, heading: 'Batch documentation available', note: '...' %}
+{%- endcomment -%}
+{%- liquid
+  assign current = product.metafields.custom.current_coa.value
+  assign records = product.metafields.custom.coa_records.value
+  assign lookup_page = settings.batch_lookup_page
+-%}
+{%- if current or records.size > 0 -%}
+  <div class="batch-panel">
+    <div class="batch-panel__head">
+      {% render 'icon', name: 'document', size: 20 %}
+      <p class="batch-panel__head-title">
+        <span class="eyebrow" style="margin:0 0 0.2rem; display:block;">{{ 'batch.current_batch' | t }}</span>
+        {{ heading | default: 'Batch documentation available' }}
+      </p>
+    </div>
+    <div class="batch-panel__body">
+      {%- if note != blank -%}
+        <p class="batch-panel__note" style="margin-top:0;">{{ note }}</p>
+      {%- endif -%}
+      {%- if current -%}
+        {%- assign coa = current.coa_file.value -%}
+        <dl class="batch-meta">
+          <div class="batch-meta__item"><dt>{{ 'batch.batch_id' | t }}</dt><dd>{{ current.batch_number.value }}</dd></div>
+          <div class="batch-meta__item"><dt>{{ 'batch.status' | t }}</dt><dd>{{ current.status.value | default: 'Status not published' }}</dd></div>
+          {%- if current.lab_name.value != blank -%}
+            <div class="batch-meta__item"><dt>{{ 'batch.lab' | t }}</dt><dd>{{ current.lab_name.value }}</dd></div>
+          {%- endif -%}
+          {%- if current.date_published.value != blank -%}
+            <div class="batch-meta__item"><dt>{{ 'batch.published' | t }}</dt><dd>{{ current.date_published.value | date: '%B %-d, %Y' }}</dd></div>
+          {%- elsif current.test_date.value != blank -%}
+            <div class="batch-meta__item"><dt>{{ 'batch.test_date' | t }}</dt><dd>{{ current.test_date.value | date: '%B %-d, %Y' }}</dd></div>
+          {%- endif -%}
+        </dl>
+        <div class="batch-panel__actions">
+          {%- if coa and coa.url -%}
+            <a class="btn btn--sm btn--outline-navy" href="{{ coa.url }}" target="_blank" rel="noopener">
+              {% render 'icon', name: 'document', size: 16 %} {{ 'batch.view_coa' | t }}
+            </a>
+            <a class="btn btn--sm btn--secondary" href="{{ coa.url }}" download>
+              {% render 'icon', name: 'download', size: 16 %} {{ 'batch.download_coa' | t }}
+            </a>
+          {%- else -%}
+            <span class="badge badge--muted">{{ 'batch.coa_pending' | t }}</span>
+          {%- endif -%}
+          {%- if lookup_page != blank -%}
+            <a class="btn btn--sm btn--secondary" href="{{ pages[lookup_page].url | default: '/pages/batch-coa-lookup' }}{% if current.batch_number.value %}?batch={{ current.batch_number.value | url_encode }}{% endif %}">
+              {{ 'batch.all_records' | t }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- assign previous_count = 0 -%}
+      {%- if records.size > 0 -%}
+        {%- for rec in records -%}
+          {%- unless current and rec.system.id == current.system.id -%}
+            {%- assign previous_count = previous_count | plus: 1 -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if previous_count > 0 -%}
+        <details style="margin-top:1.6rem;">
+          <summary style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-weight:700; font-size:1.4rem;">
+            {{ 'batch.previous_records' | t }} ({{ previous_count }})
+            {% render 'icon', name: 'caret', size: 14 %}
+          </summary>
+          <div class="batch-table-wrap" style="margin-top:1.2rem;">
+            <table class="batch-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'batch.batch_id' | t }}</th>
+                  <th scope="col">{{ 'batch.date' | t }}</th>
+                  <th scope="col">{{ 'batch.status' | t }}</th>
+                  <th scope="col">{{ 'batch.coa' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for rec in records -%}
+                  {%- unless current and rec.system.id == current.system.id -%}
+                    {%- assign rec_coa = rec.coa_file.value -%}
+                    <tr>
+                      <td>{{ rec.batch_number.value }}</td>
+                      <td>{{ rec.date_published.value | default: rec.test_date.value | date: '%b %-d, %Y' }}</td>
+                      <td>{{ rec.status.value | default: '—' }}</td>
+                      <td>
+                        {%- if rec_coa and rec_coa.url -%}
+                          <a href="{{ rec_coa.url }}" target="_blank" rel="noopener">{{ 'batch.view_coa' | t }}</a>
+                        {%- else -%}
+                          —
+                        {%- endif -%}
+                      </td>
+                    </tr>
+                  {%- endunless -%}
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      {%- endif -%}
+      {%- if settings.batch_disclaimer != blank -%}
+        <p class="batch-panel__note" style="margin-top:1.6rem; margin-bottom:0;">{{ settings.batch_disclaimer }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}

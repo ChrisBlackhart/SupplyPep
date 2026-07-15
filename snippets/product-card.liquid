@@ -1,102 +1,74 @@
-{%- doc -%}
-  Renders a product card used across the homepage, collections, and search.
-
-  @param {product} product - The product to render
-  @param {boolean} [show_contents] - Show the "what's included" teaser from the
-    `custom.pack_contents` list metafield, when present (used for curated packs)
-{%- enddoc -%}
-
+{%- comment -%}
+  Renders a product card.
+  Usage: {% render 'product-card', card_product: product, badge: 'Most popular', badge_style: 'gold',
+           show_description: true, button_label: 'Explore', button_style: 'primary', featured: true, lazy: true %}
+{%- endcomment -%}
 {%- liquid
-  assign card_image = product.featured_image
-  assign contents = product.metafields.custom.pack_contents.value
+  assign lazy = lazy | default: true, allow_false: true
+  assign show_button = false
+  if button_label != blank
+    assign show_button = true
+  endif
 -%}
-
-<a href="{{ product.url }}" class="product-card card card--interactive">
-  <div class="product-card__media">
-    {%- if card_image -%}
-      {{ card_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw' }}
-    {%- else -%}
-      <div class="product-card__placeholder"></div>
+<article class="card pack-card{% if featured %} pack-card--featured{% endif %}">
+  <div class="card__media{% if card_product.featured_image == blank %} card__media--empty{% endif %}">
+    {%- if settings.card_show_badges or badge != blank -%}
+      <div class="card__badge">
+        {%- if badge != blank -%}
+          <span class="badge{% if badge_style == 'gold' %} badge--gold{% elsif badge_style == 'outline' %} badge--outline{% endif %}">{{ badge }}</span>
+        {%- endif -%}
+        {%- if settings.card_show_badges -%}
+          {%- unless card_product.available -%}
+            <span class="badge badge--muted">{{ 'products.sold_out' | t }}</span>
+          {%- else -%}
+            {%- if card_product.compare_at_price > card_product.price -%}
+              <span class="badge badge--success">{{ 'products.on_sale' | t }}</span>
+            {%- endif -%}
+            {%- if card_product.tags contains 'limited-release' -%}
+              <span class="badge badge--gold">{{ 'products.limited_release' | t }}</span>
+            {%- elsif card_product.tags contains 'new-release' -%}
+              <span class="badge badge--soft">{{ 'products.new' | t }}</span>
+            {%- endif -%}
+            {%- if settings.card_show_low_stock -%}
+              {%- assign fv = card_product.selected_or_first_available_variant -%}
+              {%- if fv.inventory_management == 'shopify' and fv.inventory_quantity > 0 and fv.inventory_quantity <= 5 -%}
+                <span class="badge badge--outline">{{ 'products.low_stock' | t }}</span>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endunless -%}
+        {%- endif -%}
+      </div>
     {%- endif -%}
-
-    {%- if product.compare_at_price > product.price -%}
-      <span class="badge badge--accent product-card__badge">Save {{ product.compare_at_price | minus: product.price | money }}</span>
+    {%- if card_product.featured_image -%}
+      {{ card_product.featured_image
+        | image_url: width: 900
+        | image_tag:
+          widths: '360, 540, 720, 900',
+          sizes: '(min-width: 990px) 380px, (min-width: 600px) 45vw, 92vw',
+          alt: card_product.featured_image.alt | default: card_product.title,
+          loading: lazy
+      }}
+    {%- else -%}
+      {% render 'icon', name: 'flask', size: 40 %}
     {%- endif -%}
   </div>
-
-  <div class="product-card__body stack gap-2">
-    <h3 class="product-card__title h4">{{ product.title }}</h3>
-
-    {%- if show_contents and contents != blank -%}
-      <ul class="product-card__contents text-muted">
-        {%- for item in contents limit: 3 -%}
-          <li>{{ item }}</li>
-        {%- endfor -%}
-        {%- if contents.size > 3 -%}
-          <li>+{{ contents.size | minus: 3 }} more</li>
-        {%- endif -%}
-      </ul>
+  <div class="card__body">
+    <h3 class="card__title">
+      <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+    </h3>
+    {%- if settings.card_show_vendor and card_product.vendor != blank -%}
+      <p class="card__desc">{{ card_product.vendor | escape }}</p>
     {%- endif -%}
-
-    <div class="product-card__price cluster gap-2">
-      {%- if product.compare_at_price > product.price -%}
-        <span class="technical">{{ product.price | money }}</span>
-        <span class="technical text-muted" style="text-decoration: line-through;">{{ product.compare_at_price | money }}</span>
-      {%- else -%}
-        <span class="technical">{{ product.price | money }}</span>
+    {%- if show_description and card_product.description != blank -%}
+      <p class="card__desc">{{ card_product.description | strip_html | truncate: 110 }}</p>
+    {%- endif -%}
+    <div class="card__foot">
+      {% render 'price', product: card_product %}
+      {%- if show_button -%}
+        <a href="{{ card_product.url }}" class="btn btn--sm {% if button_style == 'primary' %}btn--primary{% else %}btn--secondary{% endif %}">
+          {{ button_label }}
+        </a>
       {%- endif -%}
     </div>
   </div>
-</a>
-
-{% stylesheet %}
-  .product-card {
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: var(--color-foreground);
-  }
-
-  .product-card__media {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    background-color: var(--color-surface-alt);
-  }
-
-  .product-card__media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .product-card__placeholder {
-    width: 100%;
-    height: 100%;
-  }
-
-  .product-card__badge {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-  }
-
-  .product-card__body {
-    padding: var(--space-4);
-  }
-
-  .product-card__title {
-    font-size: var(--text-md);
-  }
-
-  .product-card__contents {
-    list-style: none;
-    font-size: var(--text-xs);
-    padding: 0;
-  }
-
-  .product-card__price {
-    margin-top: var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-{% endstylesheet %}
+</article>

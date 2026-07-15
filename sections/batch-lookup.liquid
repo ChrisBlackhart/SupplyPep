@@ -1,0 +1,123 @@
+{%- liquid
+  assign records = page.metafields.custom.batch_records.value
+-%}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h1>{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="lead">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <form class="batch-lookup__form" data-batch-search onsubmit="return false;">
+      <label for="BatchSearchInput" class="visually-hidden">{{ 'batch.search_label' | t }}</label>
+      <input type="search" id="BatchSearchInput" placeholder="{{ 'batch.search_placeholder' | t }}" autocomplete="off" data-batch-search-input>
+      <label for="BatchProductFilter" class="visually-hidden">{{ 'batch.filter_product' | t }}</label>
+      <select id="BatchProductFilter" data-batch-product-filter style="max-width: 24rem;">
+        <option value="">{{ 'batch.all_products' | t }}</option>
+        {%- assign seen = '' -%}
+        {%- for record in records -%}
+          {%- assign ptitle = record.product_title.value -%}
+          {%- if ptitle != blank -%}
+            {%- assign key = ptitle | handle -%}
+            {%- assign seen_list = seen | split: ',' -%}
+            {%- unless seen_list contains key -%}
+              {%- assign seen = seen | append: key | append: ',' -%}
+              <option value="{{ ptitle | escape }}">{{ ptitle | escape }}</option>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </select>
+      <label style="display:flex; align-items:center; gap:0.8rem; font-size:1.4rem; font-weight:600;">
+        <input type="checkbox" data-batch-show-archived style="width:auto;">
+        {{ 'batch.show_archived' | t }}
+      </label>
+    </form>
+
+    <p class="visually-hidden" role="status" data-batch-status></p>
+
+    {%- if records.size > 0 -%}
+      <div class="grid" style="--cols-desktop: 2; --cols-tablet: 1;" data-batch-results>
+        {%- for record in records -%}
+          {% render 'batch-record-card', record: record %}
+        {%- endfor -%}
+      </div>
+      <div class="batch-empty" data-batch-empty hidden>
+        <h2 class="h3">{{ 'batch.no_results' | t }}</h2>
+        <p>{{ 'batch.no_results_text' | t }}</p>
+      </div>
+    {%- else -%}
+      <div class="batch-empty">
+        <h2 class="h3">{{ 'batch.none_published' | t }}</h2>
+        <p>{{ 'batch.none_published_text' | t }}</p>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.footnote != blank -%}
+      <p class="batch-panel__note" style="margin-top: 3.2rem;">{{ section.settings.footnote | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var input = document.querySelector('[data-batch-search-input]');
+    var productFilter = document.querySelector('[data-batch-product-filter]');
+    var showArchived = document.querySelector('[data-batch-show-archived]');
+    var results = document.querySelector('[data-batch-results]');
+    var empty = document.querySelector('[data-batch-empty]');
+    var status = document.querySelector('[data-batch-status]');
+    if (!results) return;
+    var cards = Array.prototype.slice.call(results.querySelectorAll('[data-batch-record]'));
+
+    function apply() {
+      var q = (input.value || '').trim().toLowerCase();
+      var product = productFilter.value;
+      var archived = showArchived.checked;
+      var visible = 0;
+      cards.forEach(function (card) {
+        var matches = true;
+        if (q && card.getAttribute('data-batch-id').toLowerCase().indexOf(q) === -1 &&
+            card.getAttribute('data-batch-product').toLowerCase().indexOf(q) === -1) matches = false;
+        if (product && card.getAttribute('data-batch-product') !== product) matches = false;
+        if (!archived && card.getAttribute('data-batch-archived') === 'true') matches = false;
+        card.style.display = matches ? '' : 'none';
+        if (matches) visible++;
+      });
+      if (empty) empty.toggleAttribute('hidden', visible > 0);
+      if (status) status.textContent = visible + ' batch records shown';
+    }
+
+    input.addEventListener('input', apply);
+    productFilter.addEventListener('change', apply);
+    showArchived.addEventListener('change', apply);
+
+    var params = new URLSearchParams(window.location.search);
+    var preset = params.get('batch');
+    if (preset) {
+      input.value = preset;
+      showArchived.checked = true;
+    }
+    apply();
+    if (preset) {
+      var target = cards.filter(function (c) { return c.style.display !== 'none'; })[0];
+      if (target) target.scrollIntoView({ behavior: 'auto', block: 'center' });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Batch lookup",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "TRANSPARENCY" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Testing and documentation" },
+    { "type": "textarea", "id": "text", "label": "Supporting text", "default": "Find available batch information and supporting documentation for applicable SupplyPep products. Enter the batch ID printed on your product label or QR card." },
+    { "type": "textarea", "id": "footnote", "label": "Footnote" }
+  ]
+}
+{% endschema %}

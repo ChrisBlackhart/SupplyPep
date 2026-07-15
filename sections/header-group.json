@@ -1,44 +1,23 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "type": "header",
-  "name": "t:general.header",
+  "name": "Header group",
   "sections": {
-    "announcement-bar": {
+    "announcement": {
       "type": "announcement-bar",
-      "blocks": {
-        "message-1": {
-          "type": "message",
-          "settings": { "icon": "badge-check", "text": "Third-party lab tested, every batch" }
-        },
-        "message-2": {
-          "type": "message",
-          "settings": { "icon": "shield-check", "text": "Sterile, single-use packaging" }
-        },
-        "message-3": {
-          "type": "message",
-          "settings": { "icon": "truck", "text": "Discreet, tracked shipping" }
-        }
-      },
-      "block_order": ["message-1", "message-2", "message-3"],
-      "settings": {}
+      "settings": {
+        "show_bar": true,
+        "text": "Orders placed before 11 AM ET ship the same business day.",
+        "bg_color": "#061B3A",
+        "text_color": "#FFFFFF"
+      }
     },
     "header": {
       "type": "header",
       "settings": {
-        "menu": "supplypep-main-menu"
+        "menu": "supplypep-main-menu",
+        "sticky": true
       }
     }
   },
-  "order": [
-    "announcement-bar",
-    "header"
-  ]
+  "order": ["announcement", "header"]
 }

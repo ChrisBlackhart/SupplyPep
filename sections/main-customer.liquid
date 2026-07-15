@@ -1,0 +1,225 @@
+{%- comment -%}
+  Renders all classic customer-account templates based on template.name.
+  Stores using new customer accounts redirect most of these automatically.
+{%- endcomment -%}
+<section class="section">
+  <div class="container page-narrow">
+
+    {%- case template.name -%}
+
+    {%- when 'login' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.login' | t }}</h1>
+      {%- form 'customer_login' -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="LoginEmail">{{ 'customer.email' | t }}</label>
+          <input type="email" id="LoginEmail" name="customer[email]" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="LoginPassword">{{ 'customer.password' | t }}</label>
+          <input type="password" id="LoginPassword" name="customer[password]" autocomplete="current-password" required>
+        </div>
+        <div style="display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap;">
+          <button type="submit" class="btn btn--primary">{{ 'customer.login' | t }}</button>
+          <a href="#recover">{{ 'customer.forgot_password' | t }}</a>
+          <a href="{{ routes.account_register_url }}">{{ 'customer.create_account' | t }}</a>
+        </div>
+      {%- endform -%}
+
+      <div id="recover" style="margin-top: 4.8rem;">
+        <h2 class="h3">{{ 'customer.reset_password' | t }}</h2>
+        <p class="text-soft">{{ 'customer.reset_password_text' | t }}</p>
+        {%- form 'recover_customer_password' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success" role="status">{{ 'customer.recover_sent' | t }}</p>
+          {%- endif -%}
+          {%- if form.errors -%}
+            <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="field">
+            <label for="RecoverEmail">{{ 'customer.email' | t }}</label>
+            <input type="email" id="RecoverEmail" name="email" autocomplete="email" required>
+          </div>
+          <button type="submit" class="btn btn--secondary">{{ 'customer.submit' | t }}</button>
+        {%- endform -%}
+      </div>
+
+    {%- when 'register' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.create_account' | t }}</h1>
+      {%- form 'create_customer' -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="RegisterFirstName">{{ 'customer.first_name' | t }}</label>
+          <input type="text" id="RegisterFirstName" name="customer[first_name]" autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="RegisterLastName">{{ 'customer.last_name' | t }}</label>
+          <input type="text" id="RegisterLastName" name="customer[last_name]" autocomplete="family-name">
+        </div>
+        <div class="field">
+          <label for="RegisterEmail">{{ 'customer.email' | t }}</label>
+          <input type="email" id="RegisterEmail" name="customer[email]" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="RegisterPassword">{{ 'customer.password' | t }}</label>
+          <input type="password" id="RegisterPassword" name="customer[password]" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn--primary">{{ 'customer.create_account' | t }}</button>
+      {%- endform -%}
+
+    {%- when 'account' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.account' | t }}</h1>
+      <p><a href="{{ routes.account_logout_url }}">{{ 'customer.log_out' | t }}</a></p>
+      <h2 class="h3" style="margin-top:3.2rem;">{{ 'customer.order_history' | t }}</h2>
+      {%- paginate customer.orders by 20 -%}
+        {%- if customer.orders.size == 0 -%}
+          <p class="text-soft">{{ 'customer.no_orders' | t }}</p>
+        {%- else -%}
+          <div class="batch-table-wrap">
+            <table class="batch-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customer.order' | t }}</th>
+                  <th scope="col">{{ 'customer.date' | t }}</th>
+                  <th scope="col">{{ 'customer.payment_status' | t }}</th>
+                  <th scope="col">{{ 'customer.fulfillment_status' | t }}</th>
+                  <th scope="col">{{ 'customer.total' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <td><a href="{{ order.customer_url }}">{{ order.name }}</a></td>
+                    <td>{{ order.created_at | date: '%b %-d, %Y' }}</td>
+                    <td>{{ order.financial_status_label }}</td>
+                    <td>{{ order.fulfillment_status_label }}</td>
+                    <td>{{ order.total_price | money }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endpaginate -%}
+      <h2 class="h3" style="margin-top:3.2rem;">{{ 'customer.addresses' | t }}</h2>
+      <p><a class="btn btn--secondary" href="{{ routes.account_addresses_url }}">{{ 'customer.manage_addresses' | t }} ({{ customer.addresses_count }})</a></p>
+
+    {%- when 'order' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.order' | t }} {{ order.name }}</h1>
+      <p class="text-soft">{{ order.created_at | date: '%B %-d, %Y' }}</p>
+      <div class="batch-table-wrap" style="margin-top:2.4rem;">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'customer.product' | t }}</th>
+              <th scope="col">{{ 'customer.quantity' | t }}</th>
+              <th scope="col">{{ 'customer.total' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for line_item in order.line_items -%}
+              <tr>
+                <td>
+                  {{ line_item.title }}
+                  {%- if line_item.properties.size > 0 -%}
+                    {%- for property in line_item.properties -%}
+                      {%- assign first_char = property.first | slice: 0 -%}
+                      {%- unless first_char == '_' or property.last == blank -%}
+                        <br><small>{{ property.first }}: {{ property.last }}</small>
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                </td>
+                <td>{{ line_item.quantity }}</td>
+                <td>{{ line_item.final_line_price | money }}</td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="2">{{ 'customer.subtotal' | t }}</th><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+            {%- for shipping_method in order.shipping_methods -%}
+              <tr><th scope="row" colspan="2">{{ 'customer.shipping' | t }}</th><td>{{ shipping_method.price | money }}</td></tr>
+            {%- endfor -%}
+            {%- for tax_line in order.tax_lines -%}
+              <tr><th scope="row" colspan="2">{{ tax_line.title }}</th><td>{{ tax_line.price | money }}</td></tr>
+            {%- endfor -%}
+            <tr><th scope="row" colspan="2">{{ 'customer.total' | t }}</th><td><strong>{{ order.total_price | money }}</strong></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p style="margin-top:2.4rem;"><a class="arrow-link" href="{{ routes.account_url }}" style="flex-direction: row-reverse;">{% render 'icon', name: 'arrow', size: 16 %} {{ 'customer.back_to_account' | t }}</a></p>
+
+    {%- when 'addresses' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.addresses' | t }}</h1>
+      <div style="display:grid; gap:1.6rem;">
+        {%- for address in customer.addresses -%}
+          <div class="batch-record-card">
+            {%- if address == customer.default_address -%}
+              <span class="badge badge--soft" style="align-self:flex-start;">{{ 'customer.default_address' | t }}</span>
+            {%- endif -%}
+            {{ address | format_address }}
+          </div>
+        {%- endfor -%}
+      </div>
+      <p class="text-soft" style="margin-top:2.4rem;">{{ 'customer.addresses_note' | t }}</p>
+      <p><a class="arrow-link" href="{{ routes.account_url }}" style="flex-direction: row-reverse;">{% render 'icon', name: 'arrow', size: 16 %} {{ 'customer.back_to_account' | t }}</a></p>
+
+    {%- when 'activate_account' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.activate_account' | t }}</h1>
+      {%- form 'activate_customer_password' -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="ActivatePassword">{{ 'customer.password' | t }}</label>
+          <input type="password" id="ActivatePassword" name="customer[password]" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="ActivatePasswordConfirm">{{ 'customer.password_confirm' | t }}</label>
+          <input type="password" id="ActivatePasswordConfirm" name="customer[password_confirmation]" autocomplete="new-password" required>
+        </div>
+        <div style="display:flex; gap:1.2rem;">
+          <button type="submit" class="btn btn--primary">{{ 'customer.activate_account' | t }}</button>
+          <button type="submit" name="decline" class="btn btn--secondary">{{ 'customer.decline' | t }}</button>
+        </div>
+      {%- endform -%}
+
+    {%- when 'reset_password' -%}
+      <span class="eyebrow">{{ 'customer.account' | t }}</span>
+      <h1>{{ 'customer.reset_password' | t }}</h1>
+      {%- form 'reset_customer_password' -%}
+        {%- if form.errors -%}
+          <div class="form-message form-message--error" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="ResetPassword">{{ 'customer.new_password' | t }}</label>
+          <input type="password" id="ResetPassword" name="customer[password]" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="ResetPasswordConfirm">{{ 'customer.password_confirm' | t }}</label>
+          <input type="password" id="ResetPasswordConfirm" name="customer[password_confirmation]" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn btn--primary">{{ 'customer.reset_password' | t }}</button>
+      {%- endform -%}
+
+    {%- endcase -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer account",
+  "settings": []
+}
+{% endschema %}

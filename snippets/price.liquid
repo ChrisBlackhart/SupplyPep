@@ -1,0 +1,29 @@
+{%- comment -%}
+  Renders a product or variant price.
+  Usage: {% render 'price', product: product %} or {% render 'price', variant: variant, size: 'lg' %}
+{%- endcomment -%}
+{%- liquid
+  if variant
+    assign price_min = variant.price
+    assign compare = variant.compare_at_price
+    assign available = variant.available
+    assign varies = false
+  else
+    assign price_min = product.price_min
+    assign compare = product.compare_at_price
+    assign available = product.available
+    if product.price_varies
+      assign varies = true
+    else
+      assign varies = false
+    endif
+  endif
+-%}
+<span class="price{% if size == 'lg' %} price--lg{% endif %}{% unless available %} price--sold-out{% endunless %}">
+  <span class="price__current" data-price>
+    {%- if varies %}{{ 'products.from_price' | t: price: price_min | money }}{% else %}{{ price_min | money }}{% endif -%}
+  </span>
+  <s class="price__compare" data-compare-price {% unless compare > price_min %}hidden{% endunless %}>
+    {%- if compare > price_min %}{{ compare | money }}{% endif -%}
+  </s>
+</span>

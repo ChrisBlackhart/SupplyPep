@@ -1,0 +1,45 @@
+<section class="section">
+  <div class="container image-with-text{% if section.settings.reverse %} image-with-text--reverse{% endif %}">
+    <div class="image-with-text__media{% if section.settings.image == blank %} image-with-text__media--placeholder{% endif %}">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image
+          | image_url: width: 1200
+          | image_tag: widths: '480, 800, 1200', sizes: '(min-width: 990px) 50vw, 100vw', alt: section.settings.image.alt | default: section.settings.heading, loading: 'lazy'
+        }}
+      {%- else -%}
+        <div style="text-align:center;">
+          {% render 'icon', name: 'camera', size: 36 %}
+          <p style="font-size:1.4rem; margin-top:1rem;">{{ 'general.image_placeholder' | t }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+    <div>
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h2>{{ section.settings.heading | escape }}</h2>
+      <div class="text-soft">{{ section.settings.content }}</div>
+      {%- if section.settings.button_label != blank -%}
+        <p style="margin-top: 2rem;">
+          <a href="{{ section.settings.button_link }}" class="btn btn--secondary">{{ section.settings.button_label | escape }}</a>
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image with text",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "checkbox", "id": "reverse", "label": "Image on right", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Practical research supplies" },
+    { "type": "richtext", "id": "content", "label": "Content" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Image with text" }]
+}
+{% endschema %}

@@ -1,0 +1,52 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "eyebrow": "CURATED PACKS",
+        "heading": "Curated research setups",
+        "description": "Practical combinations designed to make selecting compatible supplies easier.",
+        "products_per_page": 12,
+        "columns": 3,
+        "show_descriptions": true,
+        "card_button_label": "Explore pack",
+        "enable_sorting": false,
+        "enable_filtering": false,
+        "show_byob_link": true
+      }
+    },
+    "comparison": {
+      "type": "packs-comparison",
+      "blocks": {
+        "col1": {
+          "type": "pack",
+          "settings": {
+            "product": "item-1",
+            "intended_user": "First-time researchers",
+            "pen_type": "Disposable",
+            "setup_size": "Starter",
+            "cartridges": "1 cartridge",
+            "format": "Disposable"
+          }
+        },
+        "col2": {
+          "type": "pack",
+          "settings": {
+            "product": "item-2",
+            "intended_user": "Ongoing research",
+            "pen_type": "Reusable",
+            "setup_size": "Standard",
+            "cartridges": "2 cartridges",
+            "format": "Reusable"
+          }
+        }
+      },
+      "block_order": ["col1", "col2"],
+      "settings": {
+        "eyebrow": "COMPARE",
+        "heading": "Which pack is right for you?"
+      }
+    }
+  },
+  "order": ["main", "comparison"]
+}

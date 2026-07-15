@@ -1,87 +1,26 @@
-{%- if section.blocks.size > 0 -%}
-  <div class="announcement-bar">
-    <div class="announcement-bar__track">
-      {%- for block in section.blocks -%}
-        <span class="announcement-bar__item" {{ block.shopify_attributes }}>
-          {%- if block.settings.icon != 'none' -%}
-            {% render 'icon', name: block.settings.icon %}
-          {%- endif -%}
-          {{ block.settings.text }}
-        </span>
-      {%- endfor -%}
+{%- if section.settings.show_bar -%}
+  <div class="announcement-bar" style="background: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }};" role="region" aria-label="{{ 'general.announcement' | t }}">
+    <div class="announcement-bar__inner">
+      {% render 'icon', name: 'truck', size: 18 %}
+      {%- if section.settings.link != blank -%}
+        <a href="{{ section.settings.link }}">{{ section.settings.text | escape }}</a>
+      {%- else -%}
+        <span>{{ section.settings.text | escape }}</span>
+      {%- endif -%}
     </div>
   </div>
 {%- endif -%}
 
-{% stylesheet %}
-  .announcement-bar {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-  }
-  .announcement-bar__track {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-2) var(--page-margin);
-    font-size: var(--text-xs);
-    letter-spacing: 0.02em;
-  }
-  .announcement-bar__item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    white-space: nowrap;
-  }
-  .announcement-bar__item .icon {
-    width: 1em;
-    height: 1em;
-    color: var(--color-accent);
-  }
-{% endstylesheet %}
-
 {% schema %}
 {
   "name": "Announcement bar",
-  "settings": [],
-  "blocks": [
-    {
-      "type": "message",
-      "name": "Message",
-      "settings": [
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "none", "label": "None" },
-            { "value": "flask", "label": "Flask" },
-            { "value": "shield-check", "label": "Shield check" },
-            { "value": "truck", "label": "Truck" },
-            { "value": "badge-check", "label": "Badge check" },
-            { "value": "snowflake", "label": "Snowflake" }
-          ],
-          "default": "badge-check"
-        },
-        {
-          "type": "text",
-          "id": "text",
-          "label": "Text",
-          "default": "Third-party lab tested, every batch"
-        }
-      ]
-    }
+  "settings": [
+    { "type": "checkbox", "id": "show_bar", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "text", "label": "Message", "default": "Orders placed before 11 AM ET ship the same business day." },
+    { "type": "url", "id": "link", "label": "Link (optional)" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#061B3A" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" }
   ],
-  "presets": [
-    {
-      "name": "Announcement bar",
-      "blocks": [
-        { "type": "message", "settings": { "icon": "badge-check", "text": "Third-party lab tested, every batch" } },
-        { "type": "message", "settings": { "icon": "shield-check", "text": "Sterile, single-use packaging" } },
-        { "type": "message", "settings": { "icon": "truck", "text": "Discreet, tracked shipping" } }
-      ]
-    }
-  ]
+  "presets": [{ "name": "Announcement bar" }]
 }
 {% endschema %}

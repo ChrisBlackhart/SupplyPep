@@ -1,143 +1,104 @@
-<div class="hero {% if section.settings.image %}hero--has-image{% endif %}">
-  {%- if section.settings.image -%}
-    <div class="hero__media">
-      {{ section.settings.image | image_url: width: 1800 | image_tag: loading: 'eager', sizes: '100vw', fetchpriority: 'high' }}
-    </div>
-  {%- endif -%}
-
-  <div class="hero__content stack gap-4">
-    {%- if section.settings.eyebrow != blank -%}
-      <span class="eyebrow">{{ section.settings.eyebrow }}</span>
-    {%- endif -%}
-
-    {%- if section.settings.heading != blank -%}
-      <h1>{{ section.settings.heading }}</h1>
-    {%- endif -%}
-
-    {%- if section.settings.text != blank -%}
-      <div class="hero__text text-muted">{{ section.settings.text }}</div>
-    {%- endif -%}
-
-    <div class="cluster gap-4">
-      {%- if section.settings.primary_label != blank -%}
-        <a href="{{ section.settings.primary_url | default: '#' }}" class="btn btn--accent">{{ section.settings.primary_label }}</a>
+<section class="hero{% if section.settings.bg == 'warm' %} bg-warm{% elsif section.settings.bg == 'surface' %} bg-surface{% endif %}">
+  <div class="container hero__grid">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="eyebrow">{{ section.settings.eyebrow | escape }}</span>
       {%- endif -%}
-      {%- if section.settings.secondary_label != blank -%}
-        <a href="{{ section.settings.secondary_url | default: '#' }}" class="btn btn--outline">{{ section.settings.secondary_label }}</a>
+      <h1 class="hero__heading">{{ section.settings.heading | escape }}</h1>
+      {%- if section.settings.text != blank -%}
+        <p class="hero__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+      <div class="hero__actions">
+        {%- if section.settings.button_primary_label != blank -%}
+          <a href="{{ section.settings.button_primary_link }}" class="btn btn--primary">{{ section.settings.button_primary_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.button_secondary_label != blank -%}
+          <a href="{{ section.settings.button_secondary_link }}" class="btn btn--secondary">{{ section.settings.button_secondary_label | escape }}</a>
+        {%- endif -%}
+      </div>
+      {%- if section.blocks.size > 0 -%}
+        <ul class="hero__trust">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>
+              {% render 'icon', name: block.settings.icon, size: 20 %}
+              <span>{{ block.settings.label | escape }}</span>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+    <div class="hero__media{% if section.settings.image_desktop == blank %} hero__media--placeholder{% endif %}">
+      {%- if section.settings.image_desktop != blank -%}
+        <picture>
+          {%- if section.settings.image_mobile != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ section.settings.image_mobile | image_url: width: 750 }} 750w, {{ section.settings.image_mobile | image_url: width: 1100 }} 1100w">
+          {%- endif -%}
+          {{ section.settings.image_desktop
+            | image_url: width: 1400
+            | image_tag:
+              widths: '600, 900, 1200, 1400',
+              sizes: '(min-width: 990px) 55vw, 100vw',
+              alt: section.settings.image_desktop.alt | default: section.settings.heading,
+              loading: 'eager',
+              fetchpriority: 'high'
+          }}
+        </picture>
+      {%- else -%}
+        <div style="text-align:center; padding: 2rem;">
+          {% render 'icon', name: 'camera', size: 40 %}
+          <p style="font-size:1.4rem; margin-top:1rem;">{{ 'general.image_placeholder' | t }}</p>
+        </div>
       {%- endif -%}
     </div>
   </div>
-</div>
-
-{% stylesheet %}
-  .hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 32rem;
-    padding: var(--space-10) 0;
-    overflow: hidden;
-  }
-
-  .hero--has-image {
-    color: #fff;
-  }
-
-  .hero__media {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  .hero__media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(22, 33, 44, 0.15) 0%, rgba(22, 33, 44, 0.55) 100%);
-  }
-
-  .hero__media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .hero__content {
-    position: relative;
-    z-index: 1;
-    max-width: 38rem;
-    padding-inline: var(--page-margin);
-  }
-
-  .hero--has-image .hero__content .text-muted {
-    color: rgba(255, 255, 255, 0.82);
-  }
-
-  .hero__text {
-    font-size: var(--text-md);
-  }
-
-  @media screen and (max-width: 749px) {
-    .hero {
-      min-height: 24rem;
-      padding: var(--space-8) 0;
-    }
-  }
-{% endstylesheet %}
+</section>
 
 {% schema %}
 {
-  "name": "Hero banner",
+  "name": "SupplyPep hero",
   "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "RESEARCH SUPPLIES, SIMPLIFIED" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your trusted research partner." },
+    { "type": "textarea", "id": "text", "label": "Supporting text", "default": "Carefully selected research supplies, convenient bundled setups, transparent batch documentation, and fast fulfillment." },
+    { "type": "text", "id": "button_primary_label", "label": "Primary button label", "default": "Shop Curated Packs" },
+    { "type": "url", "id": "button_primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "button_secondary_label", "label": "Secondary button label", "default": "Build Your Bundle" },
+    { "type": "url", "id": "button_secondary_link", "label": "Secondary button link" },
+    { "type": "image_picker", "id": "image_desktop", "label": "Image (desktop)" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Image (mobile)" },
+    { "type": "select", "id": "bg", "label": "Background", "options": [
+      { "value": "white", "label": "White" },
+      { "value": "warm", "label": "Warm white" },
+      { "value": "surface", "label": "Soft gray" }
+    ], "default": "warm" }
+  ],
+  "blocks": [
     {
-      "type": "image_picker",
-      "id": "image",
-      "label": "Background image"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "Clinical precision, delivered"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Research-grade supplies, batch-tested for confidence"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Text",
-      "default": "<p>Curated packs, sterile cartridges, and reusable pens — every batch independently tested and traceable to a public Certificate of Analysis.</p>"
-    },
-    {
-      "type": "text",
-      "id": "primary_label",
-      "label": "Primary button label",
-      "default": "Shop curated packs"
-    },
-    {
-      "type": "url",
-      "id": "primary_url",
-      "label": "Primary button link"
-    },
-    {
-      "type": "text",
-      "id": "secondary_label",
-      "label": "Secondary button label",
-      "default": "Build your own bundle"
-    },
-    {
-      "type": "url",
-      "id": "secondary_url",
-      "label": "Secondary button link"
+      "type": "trust_point",
+      "name": "Trust point",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "options": [
+          { "value": "shield", "label": "Shield" },
+          { "value": "document", "label": "Document" },
+          { "value": "truck", "label": "Truck" },
+          { "value": "box", "label": "Box" },
+          { "value": "check", "label": "Check" },
+          { "value": "camera", "label": "Camera" },
+          { "value": "flask", "label": "Flask" }
+        ], "default": "check" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Carefully sourced" }
+      ]
     }
   ],
+  "max_blocks": 4,
   "presets": [
     {
-      "name": "Hero banner"
+      "name": "SupplyPep hero",
+      "blocks": [
+        { "type": "trust_point", "settings": { "icon": "shield", "label": "Carefully sourced" } },
+        { "type": "trust_point", "settings": { "icon": "document", "label": "Batch documentation available" } },
+        { "type": "trust_point", "settings": { "icon": "truck", "label": "Same-day shipping before 11 AM ET" } }
+      ]
     }
   ]
 }
