@@ -1,5 +1,5 @@
 <footer class="site-footer section-padding">
-  <div class="site-footer__top grid grid--4">
+  <div class="site-footer__brand-row">
     <div class="site-footer__brand stack gap-4">
       <span class="site-header__wordmark">{{ shop.name }}</span>
       {%- if section.settings.brand_text != blank -%}
@@ -26,29 +26,35 @@
         </div>
       {%- endif -%}
     </div>
+  </div>
 
-    <div class="site-footer__column stack gap-3">
-      <h4>{{ section.settings.menu_1_title | default: 'Shop' }}</h4>
-      {%- for link in section.settings.menu_1.links -%}
-        <a href="{{ link.url }}">{{ link.title }}</a>
-      {%- endfor -%}
-    </div>
-
-    <div class="site-footer__column stack gap-3">
-      <h4>{{ section.settings.menu_2_title | default: 'Support' }}</h4>
-      {%- for link in section.settings.menu_2.links -%}
-        <a href="{{ link.url }}">{{ link.title }}</a>
-      {%- endfor -%}
-    </div>
-
-    <div class="site-footer__column stack gap-3">
-      <h4>Trust &amp; quality</h4>
-      <div class="stack gap-2">
-        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'flask' %} Third-party tested</span>
-        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'shield-check' %} Sterile manufacturing</span>
-        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'truck' %} Discreet shipping</span>
-      </div>
-    </div>
+  <div class="site-footer__menus grid grid--4">
+    {%- for i in (1..4) -%}
+      {%- liquid
+        case i
+          when 1
+            assign col_title = section.settings.menu_1_title
+            assign col_menu = section.settings.menu_1
+          when 2
+            assign col_title = section.settings.menu_2_title
+            assign col_menu = section.settings.menu_2
+          when 3
+            assign col_title = section.settings.menu_3_title
+            assign col_menu = section.settings.menu_3
+          when 4
+            assign col_title = section.settings.menu_4_title
+            assign col_menu = section.settings.menu_4
+        endcase
+      -%}
+      {%- if col_menu.links.size > 0 -%}
+        <div class="site-footer__column stack gap-3">
+          <h4>{{ col_title }}</h4>
+          {%- for link in col_menu.links -%}
+            <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
   </div>
 
   <div class="site-footer__bottom cluster gap-4">
@@ -83,7 +89,15 @@
     background-color: var(--color-surface-alt);
   }
 
-  .site-footer__top {
+  .site-footer__brand-row {
+    margin-bottom: var(--space-8);
+  }
+
+  .site-footer__brand {
+    max-width: 26rem;
+  }
+
+  .site-footer__menus {
     padding-bottom: var(--space-8);
   }
 
@@ -152,7 +166,7 @@
     },
     {
       "type": "header",
-      "content": "Columns"
+      "content": "Column 1"
     },
     {
       "type": "text",
@@ -166,6 +180,10 @@
       "label": "Column 1 menu"
     },
     {
+      "type": "header",
+      "content": "Column 2"
+    },
+    {
       "type": "text",
       "id": "menu_2_title",
       "label": "Column 2 title",
@@ -175,6 +193,36 @@
       "type": "link_list",
       "id": "menu_2",
       "label": "Column 2 menu"
+    },
+    {
+      "type": "header",
+      "content": "Column 3"
+    },
+    {
+      "type": "text",
+      "id": "menu_3_title",
+      "label": "Column 3 title",
+      "default": "Transparency"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_3",
+      "label": "Column 3 menu"
+    },
+    {
+      "type": "header",
+      "content": "Column 4"
+    },
+    {
+      "type": "text",
+      "id": "menu_4_title",
+      "label": "Column 4 title",
+      "default": "Learn"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_4",
+      "label": "Column 4 menu"
     },
     {
       "type": "header",

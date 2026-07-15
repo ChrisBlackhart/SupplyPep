@@ -32,7 +32,9 @@
     },
     "header": {
       "type": "header",
-      "settings": {}
+      "settings": {
+        "menu": "supplypep-main-menu"
+      }
     }
   },
   "order": [

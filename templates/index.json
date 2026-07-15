@@ -2,15 +2,31 @@
   "sections": {
     "hero": {
       "type": "hero",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Clinical precision, delivered",
+        "heading": "Research-grade supplies, batch-tested for confidence",
+        "text": "<p>Curated packs, sterile cartridges, and reusable pens — every batch independently tested and traceable to a public Certificate of Analysis.</p>",
+        "primary_label": "Shop curated packs",
+        "primary_url": "/collections/curated-packs",
+        "secondary_label": "Build your own bundle",
+        "secondary_url": "/pages/build-a-bundle"
+      }
     },
     "curated-packs": {
       "type": "curated-packs",
-      "settings": {}
+      "settings": {
+        "eyebrow": "The easiest way to start",
+        "heading": "Curated packs",
+        "text": "<p>Pre-built combinations of pens and cartridges, matched and quality-checked as a set.</p>",
+        "collection": "curated-packs",
+        "products_to_show": 4
+      }
     },
     "byob-teaser": {
       "type": "byob-teaser",
-      "settings": {}
+      "settings": {
+        "button_url": "/pages/build-a-bundle"
+      }
     },
     "trust-badges": {
       "type": "trust-badges",

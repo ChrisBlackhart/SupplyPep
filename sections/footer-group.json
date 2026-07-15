@@ -14,6 +14,16 @@
     "footer": {
       "type": "footer",
       "settings": {
+        "brand_text": "Precision-formulated, batch-tested, and shipped with care.",
+        "show_newsletter": true,
+        "menu_1_title": "Shop",
+        "menu_1": "supplypep-footer-shop",
+        "menu_2_title": "Support",
+        "menu_2": "supplypep-footer-support",
+        "menu_3_title": "Transparency",
+        "menu_3": "supplypep-footer-transparency",
+        "menu_4_title": "Learn",
+        "menu_4": "",
         "menu": "",
         "show_payment_icons": true
       }

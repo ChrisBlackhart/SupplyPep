@@ -8,5 +8,9 @@
  * ------------------------------------------------------------
  */
 {
-  "current": {}
+  "current": {
+    "type_primary_font": "inter_n4",
+    "type_technical_font": "ibm_plex_mono_n5",
+    "coa_lookup_url": "/pages/batch-coa-lookup"
+  }
 }
