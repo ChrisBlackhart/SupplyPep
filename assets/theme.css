@@ -23,6 +23,11 @@ h4, .h4 { font-size: var(--text-md); }
 
 .text-muted { color: var(--color-foreground-muted); }
 
+.collection-pagination {
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
 .site-header__wordmark {
   font-family: var(--font-technical--family);
   font-weight: 600;
