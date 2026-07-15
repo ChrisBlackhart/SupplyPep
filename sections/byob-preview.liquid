@@ -17,6 +17,9 @@
         <li>{{ section.settings.step_1 | escape }}</li>
         <li>{{ section.settings.step_2 | escape }}</li>
         <li>{{ section.settings.step_3 | escape }}</li>
+        {%- if section.settings.step_4 != blank -%}
+          <li>{{ section.settings.step_4 | escape }}</li>
+        {%- endif -%}
       </ol>
     </div>
   </div>
@@ -31,7 +34,8 @@
     { "type": "textarea", "id": "text", "label": "Text", "default": "Choose one item in each step and create a custom three-item bundle from eligible SupplyPep inventory." },
     { "type": "text", "id": "step_1", "label": "Step 1 label", "default": "Choose your first item" },
     { "type": "text", "id": "step_2", "label": "Step 2 label", "default": "Choose your second item" },
-    { "type": "text", "id": "step_3", "label": "Step 3 label", "default": "Choose your final item" },
+    { "type": "text", "id": "step_3", "label": "Step 3 label", "default": "Choose your third item" },
+    { "type": "text", "id": "step_4", "label": "Step 4 label (optional)", "default": "Review and add the bundle to cart" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Build Your Bundle" },
     { "type": "url", "id": "button_link", "label": "Button link" }
   ],

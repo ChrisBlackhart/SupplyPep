@@ -25,6 +25,7 @@
       "block_order": ["shop", "support", "transparency", "learn"],
       "settings": {
         "tagline": "Your trusted research partner.",
+        "brand_description": "Research supplies, curated setups, and transparent batch documentation—carefully packed in Michigan.",
         "show_newsletter": true,
         "newsletter_heading": "Stay in the loop",
         "newsletter_text": "Get product updates and helpful research tips.",

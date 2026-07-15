@@ -38,7 +38,6 @@
     </div>
     {%- for item in cart.items -%}
       {%- if item.properties._bundle_id == bid -%}
-        {%- assign line_index = forloop.index -%}
         <div class="cart-line">
           {%- if item.image -%}
             {{ item.image | image_url: width: 160 | image_tag: alt: item.title, loading: 'lazy', class: 'cart-line__img' }}

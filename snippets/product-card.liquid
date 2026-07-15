@@ -1,7 +1,8 @@
 {%- comment -%}
   Renders a product card.
   Usage: {% render 'product-card', card_product: product, badge: 'Most popular', badge_style: 'gold',
-           show_description: true, button_label: 'Explore', button_style: 'primary', featured: true, lazy: true %}
+           show_description: true, custom_description: 'Optional override copy',
+           button_label: 'Explore', button_style: 'primary', featured: true, lazy: true %}
 {%- endcomment -%}
 {%- liquid
   assign lazy = lazy | default: true, allow_false: true
@@ -59,7 +60,9 @@
     {%- if settings.card_show_vendor and card_product.vendor != blank -%}
       <p class="card__desc">{{ card_product.vendor | escape }}</p>
     {%- endif -%}
-    {%- if show_description and card_product.description != blank -%}
+    {%- if custom_description != blank -%}
+      <p class="card__desc">{{ custom_description | escape }}</p>
+    {%- elsif show_description and card_product.description != blank -%}
       <p class="card__desc">{{ card_product.description | strip_html | truncate: 110 }}</p>
     {%- endif -%}
     <div class="card__foot">

@@ -68,7 +68,7 @@
     "name": "Shipping cutoff",
     "settings": [
       { "type": "checkbox", "id": "show_shipping_cutoff", "label": "Show same-day shipping message", "default": true },
-      { "type": "text", "id": "shipping_cutoff_text", "label": "Message", "default": "Orders placed before 11 AM ET ship the same business day." }
+      { "type": "text", "id": "shipping_cutoff_text", "label": "Message", "default": "Orders placed before 11 AM ET ship the same business day when all items are in stock." }
     ]
   },
   {

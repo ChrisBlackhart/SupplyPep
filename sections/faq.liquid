@@ -13,7 +13,6 @@
     {%- endif -%}
 
     <div class="accordion">
-      {%- assign current_category = '' -%}
       {%- for block in section.blocks -%}
         {%- if block.type == 'category' -%}
           {%- unless forloop.first -%}</div>{%- endunless -%}

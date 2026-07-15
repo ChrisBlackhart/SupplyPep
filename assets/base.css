@@ -423,6 +423,13 @@ select {
 .packs-grid { --cols-desktop: 3; --cols-tablet: 2; }
 .pack-card .card__media { aspect-ratio: 16 / 10; }
 .pack-card--featured { border-color: var(--color-gold); box-shadow: 0 0 0 1px var(--color-gold); }
+.pack-card--byob { background: var(--color-navy); border-color: var(--color-navy); }
+.pack-card--byob .card__body { padding: 2.8rem; gap: 1.2rem; justify-content: center; }
+.pack-card--byob .h3 { color: #fff; margin: 0; }
+.pack-card--byob .card__desc { color: rgba(255, 255, 255, 0.78); }
+.byob-steps--compact { gap: 0.8rem; margin: 0.4rem 0; }
+.byob-steps--compact li { padding: 0.9rem 1.2rem; font-size: 1.35rem; }
+.byob-steps--compact li::before { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
 
 /* --- BYOB preview ------------------------------------------------------------------------ */
 .byob-preview__panel {

@@ -6,7 +6,7 @@
       "type": "announcement-bar",
       "settings": {
         "show_bar": true,
-        "text": "Orders placed before 11 AM ET ship the same business day.",
+        "text": "Order by 11 AM ET for same-business-day shipping on in-stock items.",
         "bg_color": "#061B3A",
         "text_color": "#FFFFFF"
       }

@@ -4,14 +4,14 @@
       "type": "hero",
       "blocks": {
         "trust1": { "type": "trust_point", "settings": { "icon": "shield", "label": "Carefully sourced" } },
-        "trust2": { "type": "trust_point", "settings": { "icon": "document", "label": "Batch documentation available" } },
-        "trust3": { "type": "trust_point", "settings": { "icon": "truck", "label": "Same-day shipping before 11 AM ET" } }
+        "trust2": { "type": "trust_point", "settings": { "icon": "document", "label": "Batch documentation where applicable" } },
+        "trust3": { "type": "trust_point", "settings": { "icon": "truck", "label": "Same-business-day shipping before 11 AM ET" } }
       },
       "block_order": ["trust1", "trust2", "trust3"],
       "settings": {
         "eyebrow": "RESEARCH SUPPLIES, SIMPLIFIED",
         "heading": "Your trusted research partner.",
-        "text": "Carefully selected research supplies, convenient bundled setups, transparent batch documentation, and fast fulfillment.",
+        "text": "Sterile cartridges, research pens, preparation essentials, and curated packs—organized to make building a research setup easier.",
         "button_primary_label": "Shop Curated Packs",
         "button_primary_link": "shopify://collections/curated-packs",
         "button_secondary_label": "Build Your Bundle",
@@ -26,6 +26,7 @@
           "type": "pack",
           "settings": {
             "product": "item-1",
+            "description": "A simple introduction to the research pen format with the essential supporting supplies included.",
             "badge": "BEST FOR BEGINNERS",
             "badge_style": "navy",
             "button_label": "Explore Pen Curious",
@@ -37,6 +38,7 @@
           "type": "pack",
           "settings": {
             "product": "item-2",
+            "description": "A reusable pen setup with practical supporting supplies for ongoing research.",
             "badge": "MOST POPULAR",
             "badge_style": "gold",
             "button_label": "Explore Weekly Warrior",
@@ -44,19 +46,22 @@
             "featured": true
           }
         },
-        "pack3": {
-          "type": "pack",
+        "byob": {
+          "type": "byob_card",
           "settings": {
-            "product": "daily-researcher-pack",
-            "badge": "COMPLETE SETUP",
-            "badge_style": "navy",
-            "button_label": "Explore Daily Researcher",
-            "button_style": "secondary",
-            "featured": false
+            "eyebrow": "MIX AND MATCH",
+            "heading": "Build Your Own Bundle",
+            "text": "Choose compatible items from our inventory and create a setup that fits your needs.",
+            "step_1": "Choose your first item",
+            "step_2": "Choose your second item",
+            "step_3": "Choose your third item",
+            "step_4": "Review and add the bundle to cart",
+            "button_label": "Build Your Bundle",
+            "button_link": "shopify://pages/build-a-bundle"
           }
         }
       },
-      "block_order": ["pack1", "pack2", "pack3"],
+      "block_order": ["pack1", "pack2", "byob"],
       "settings": {
         "eyebrow": "START HERE",
         "heading": "Choose the pack that fits your research.",
@@ -70,10 +75,11 @@
       "settings": {
         "eyebrow": "MIX AND MATCH",
         "heading": "Build your own research bundle.",
-        "text": "Choose one item in each step and create a custom three-item bundle from eligible SupplyPep inventory.",
+        "text": "Choose compatible items from our inventory and create a setup that fits your needs.",
         "step_1": "Choose your first item",
         "step_2": "Choose your second item",
-        "step_3": "Choose your final item",
+        "step_3": "Choose your third item",
+        "step_4": "Review and add the bundle to cart",
         "button_label": "Build Your Bundle",
         "button_link": "shopify://pages/build-a-bundle"
       }
@@ -91,17 +97,44 @@
         "eyebrow": "SHOP BY CATEGORY"
       }
     },
+    "individual_supplies": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "INDIVIDUAL SUPPLIES",
+        "heading": "Shop individual supplies",
+        "text": "Already know what you need? Browse individual SupplyPep products and supporting supplies.",
+        "collection": "bundle-eligible",
+        "limit": 8,
+        "columns": 4,
+        "view_all_label": "Shop all supplies",
+        "view_all_link": "shopify://collections/all",
+        "bg": "white"
+      }
+    },
     "trust_strip": {
       "type": "trust-strip",
       "blocks": {
-        "t1": { "type": "item", "settings": { "icon": "document", "title": "Batch documentation available", "text": "Transparent and available." } },
-        "t2": { "type": "item", "settings": { "icon": "camera", "title": "Real product photography", "text": "What you see is what ships." } },
-        "t3": { "type": "item", "settings": { "icon": "box", "title": "Carefully packed in Michigan", "text": "Packed with care." } },
-        "t4": { "type": "item", "settings": { "icon": "truck", "title": "Same-day shipping before 11 AM ET", "text": "Fast, simple fulfillment." } }
+        "t1": { "type": "item", "settings": { "icon": "shield", "title": "Carefully sourced products", "text": "Chosen and checked with care." } },
+        "t2": { "type": "item", "settings": { "icon": "camera", "title": "Real inventory photography", "text": "What you see is what ships." } },
+        "t3": { "type": "item", "settings": { "icon": "document", "title": "Batch documentation where applicable", "text": "Records for applicable tested products." } },
+        "t4": { "type": "item", "settings": { "icon": "box", "title": "Carefully packed in Michigan", "text": "Products are inspected and carefully packed before shipment." } },
+        "t5": { "type": "item", "settings": { "icon": "truck", "title": "Same-business-day shipping", "text": "Order by 11 AM ET; applies to in-stock items." } }
       },
-      "block_order": ["t1", "t2", "t3", "t4"],
+      "block_order": ["t1", "t2", "t3", "t4", "t5"],
       "settings": { "bg": "surface" }
+    },
+    "coa_strip": {
+      "type": "rich-text",
+      "settings": {
+        "eyebrow": "TRANSPARENCY",
+        "heading": "Batch documentation, where applicable.",
+        "content": "<p>Applicable tested products include batch-specific records and supporting documentation when available. Enter the batch number included with your product to view available records.</p>",
+        "button_label": "Look up your batch",
+        "button_link": "shopify://pages/batch-coa-lookup",
+        "narrow": true,
+        "bg": "blue"
+      }
     }
   },
-  "order": ["hero", "featured_packs", "byob_preview", "shop_by_category", "trust_strip"]
+  "order": ["hero", "featured_packs", "byob_preview", "shop_by_category", "individual_supplies", "trust_strip", "coa_strip"]
 }

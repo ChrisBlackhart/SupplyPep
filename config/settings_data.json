@@ -24,7 +24,7 @@
     "cart_show_note": true,
     "cart_show_addons": false,
     "show_shipping_cutoff": true,
-    "shipping_cutoff_text": "Orders placed before 11 AM ET ship the same business day.",
+    "shipping_cutoff_text": "Orders placed before 11 AM ET ship the same business day when all items are in stock.",
     "batch_disclaimer": "Documentation is linked directly to the applicable batch record.",
     "batch_lookup_page": "batch-coa-lookup"
   }

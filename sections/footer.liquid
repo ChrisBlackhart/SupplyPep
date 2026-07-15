@@ -10,7 +10,10 @@
           {%- endif -%}
         </a>
         {%- if section.settings.tagline != blank -%}
-          <p>{{ section.settings.tagline | escape }}</p>
+          <p style="color: #fff; font-weight: 600;">{{ section.settings.tagline | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.brand_description != blank -%}
+          <p>{{ section.settings.brand_description | escape }}</p>
         {%- endif -%}
         {%- assign has_social = false -%}
         {%- if settings.social_instagram != blank or settings.social_x != blank or settings.social_facebook != blank or settings.social_youtube != blank or settings.social_tiktok != blank -%}
@@ -101,6 +104,7 @@
   "max_blocks": 4,
   "settings": [
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Your trusted research partner." },
+    { "type": "textarea", "id": "brand_description", "label": "Brand description", "default": "Research supplies, curated setups, and transparent batch documentation—carefully packed in Michigan." },
     { "type": "checkbox", "id": "show_newsletter", "label": "Show email signup", "default": true },
     { "type": "text", "id": "newsletter_heading", "label": "Newsletter heading", "default": "Stay in the loop" },
     { "type": "text", "id": "newsletter_text", "label": "Newsletter text", "default": "Get product updates and helpful research tips." },

@@ -5,7 +5,7 @@
       "settings": {
         "eyebrow": "TRANSPARENCY",
         "heading": "Testing and documentation",
-        "text": "Find available batch information and supporting documentation for applicable SupplyPep products. Enter the batch ID printed on your product label or QR card."
+        "text": "Applicable tested products include batch-specific records and supporting documentation when available. Enter the batch number included with your product to view available records."
       }
     }
   },
