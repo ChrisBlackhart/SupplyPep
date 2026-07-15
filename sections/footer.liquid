@@ -1,39 +1,136 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+<footer class="site-footer section-padding">
+  <div class="site-footer__top grid grid--4">
+    <div class="site-footer__brand stack gap-4">
+      <span class="site-header__wordmark">{{ shop.name }}</span>
+      {%- if section.settings.brand_text != blank -%}
+        <p class="text-muted">{{ section.settings.brand_text }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.show_newsletter -%}
+        <div class="site-footer__newsletter">
+          {%- form 'customer', id: 'FooterNewsletter', class: 'cluster gap-2' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="visually-hidden" for="FooterNewsletterEmail">Email</label>
+            <input
+              type="email"
+              name="contact[email]"
+              id="FooterNewsletterEmail"
+              placeholder="Email address"
+              required
+            >
+            <button type="submit" class="btn btn--primary btn--small">Sign up</button>
+            {%- if form.posted_successfully? -%}
+              <p class="text-muted" style="font-size: var(--text-xs); margin-top: var(--space-2);">Thanks — you're on the list.</p>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="site-footer__column stack gap-3">
+      <h4>{{ section.settings.menu_1_title | default: 'Shop' }}</h4>
+      {%- for link in section.settings.menu_1.links -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endfor -%}
+    </div>
+
+    <div class="site-footer__column stack gap-3">
+      <h4>{{ section.settings.menu_2_title | default: 'Support' }}</h4>
+      {%- for link in section.settings.menu_2.links -%}
+        <a href="{{ link.url }}">{{ link.title }}</a>
+      {%- endfor -%}
+    </div>
+
+    <div class="site-footer__column stack gap-3">
+      <h4>Trust &amp; quality</h4>
+      <div class="stack gap-2">
+        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'flask' %} Third-party tested</span>
+        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'shield-check' %} Sterile manufacturing</span>
+        <span class="cluster gap-2 text-muted">{% render 'icon', name: 'truck' %} Discreet shipping</span>
+      </div>
+    </div>
   </div>
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+  <div class="site-footer__bottom cluster gap-4">
+    <div class="footer__copyright text-muted">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+    </div>
 
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
-    {% endif %}
+    <div class="footer__links cluster gap-4">
+      {%- for link in section.settings.menu.links -%}
+        {{ link.title | link_to: link.url }}
+      {%- endfor -%}
+      {%- for policy in shop.policies -%}
+        {%- if policy != blank -%}
+          {{ policy.title | link_to: policy.url }}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_payment_icons -%}
+      <div class="footer__payment cluster gap-2">
+        {%- for type in shop.enabled_payment_types -%}
+          {{ type | payment_type_svg_tag }}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
   </div>
 </footer>
 
 {% stylesheet %}
-  footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 2rem;
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface-alt);
   }
-  footer a {
+
+  .site-footer__top {
+    padding-bottom: var(--space-8);
+  }
+
+  .site-footer__column h4 {
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .site-footer__column a {
+    color: var(--color-foreground-muted);
     text-decoration: none;
-    color: var(--color-foreground);
+    font-size: var(--text-sm);
   }
-  footer .footer__links,
-  footer .footer__payment {
-    display: flex;
-    gap: 1rem;
+
+  .site-footer__column a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  .site-footer__newsletter input[type="email"] {
+    padding: 0.6em 1em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs);
+    background-color: var(--color-surface);
+    flex: 1;
+    min-width: 10rem;
+  }
+
+  .site-footer__bottom {
+    justify-content: space-between;
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-xs);
+  }
+
+  .footer__links a {
+    color: var(--color-foreground-muted);
+    text-decoration: none;
+  }
+
+  .footer__links a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  .footer__payment svg {
+    height: 1.5rem;
+    width: auto;
   }
 {% endstylesheet %}
 
@@ -41,6 +138,48 @@
 {
   "name": "t:general.footer",
   "settings": [
+    {
+      "type": "textarea",
+      "id": "brand_text",
+      "label": "Brand statement",
+      "default": "Precision-formulated, batch-tested, and shipped with care."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Columns"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_title",
+      "label": "Column 1 title",
+      "default": "Shop"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_1",
+      "label": "Column 1 menu"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_title",
+      "label": "Column 2 title",
+      "default": "Support"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_2",
+      "label": "Column 2 menu"
+    },
+    {
+      "type": "header",
+      "content": "Bottom row"
+    },
     {
       "type": "link_list",
       "id": "menu",

@@ -23,6 +23,14 @@ h4, .h4 { font-size: var(--text-md); }
 
 .text-muted { color: var(--color-foreground-muted); }
 
+.site-header__wordmark {
+  font-family: var(--font-technical--family);
+  font-weight: 600;
+  font-size: var(--text-md);
+  letter-spacing: 0.02em;
+  color: var(--color-foreground);
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
