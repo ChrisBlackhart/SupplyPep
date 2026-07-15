@@ -169,5 +169,19 @@
         "label": "Danger / error"
       }
     ]
+  },
+  {
+    "name": "Batches & COAs",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Set this once you've created the public COA lookup page, so product pages can link a batch number to its Certificate of Analysis."
+      },
+      {
+        "type": "url",
+        "id": "coa_lookup_url",
+        "label": "COA lookup page"
+      }
+    ]
   }
 ]

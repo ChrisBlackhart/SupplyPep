@@ -1,0 +1,23 @@
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "blocks": {
+        "title": { "type": "title", "settings": { "show_vendor": false } },
+        "price": { "type": "price", "settings": {} },
+        "batch_coa": { "type": "batch_coa", "settings": {} },
+        "variant_picker": { "type": "variant_picker", "settings": {} },
+        "spec_table": { "type": "spec_table", "settings": { "heading": "Cartridge specifications" } },
+        "quantity": { "type": "quantity_selector", "settings": {} },
+        "buy_buttons": { "type": "buy_buttons", "settings": {} },
+        "description": { "type": "description", "settings": {} },
+        "trust_strip": { "type": "trust_strip", "settings": {} }
+      },
+      "block_order": ["title", "price", "batch_coa", "variant_picker", "spec_table", "quantity", "buy_buttons", "description", "trust_strip"],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

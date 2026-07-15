@@ -1,0 +1,59 @@
+{%- doc -%}
+  Renders the current batch/lot info for a sterile cartridge (or any
+  batch-tracked product) and links to the public COA lookup page.
+
+  Reads from product metafields (set these up in Shopify admin under
+  Settings > Custom data > Products once connected):
+    custom.batch_number      — single line text
+    custom.fill_volume_ml    — number
+    custom.expiration_date   — date
+
+  @param {product} product
+  @param {variant} variant
+  @param {object} block
+{%- enddoc -%}
+
+{%- liquid
+  assign batch_number = product.metafields.custom.batch_number.value | default: variant.sku
+  assign fill_volume = product.metafields.custom.fill_volume_ml.value
+  assign expiration = product.metafields.custom.expiration_date.value
+-%}
+
+{%- if batch_number != blank or fill_volume != blank -%}
+  <div class="batch-coa card card--padded" {{ block.shopify_attributes }}>
+    <div class="cluster gap-3" style="justify-content: space-between; align-items: flex-start;">
+      <div class="stack gap-2">
+        <span class="eyebrow">Sterile cartridge</span>
+        <table class="spec-table">
+          {%- if batch_number != blank -%}
+            <tr>
+              <th>Batch / lot number</th>
+              <td>{{ batch_number }}</td>
+            </tr>
+          {%- endif -%}
+          {%- if fill_volume != blank -%}
+            <tr>
+              <th>Fill volume</th>
+              <td>{{ fill_volume }} mL</td>
+            </tr>
+          {%- endif -%}
+          {%- if expiration != blank -%}
+            <tr>
+              <th>Expiration</th>
+              <td>{{ expiration }}</td>
+            </tr>
+          {%- endif -%}
+        </table>
+      </div>
+      <span class="badge badge--success">
+        {% render 'icon', name: 'shield-check' %} Sealed &amp; sterile
+      </span>
+    </div>
+
+    {%- if batch_number != blank and settings.coa_lookup_url != blank -%}
+      <a href="{{ settings.coa_lookup_url }}?batch={{ batch_number | url_encode }}" class="btn btn--outline btn--small" style="margin-top: var(--space-4);">
+        {% render 'icon', name: 'document' %} View this batch's COA
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

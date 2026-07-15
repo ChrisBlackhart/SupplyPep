@@ -1,50 +1,359 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{%- comment -%}
+  Flexible product section. The media gallery is fixed; the buy-box column is
+  built from blocks so that alternate templates (pack / pen / cartridge) can
+  reorder or omit blocks without duplicating this file.
+{%- endcomment -%}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+-%}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+<div class="product">
+  <div class="product__media">
+    {%- if product.media.size > 0 -%}
+      <div class="product__gallery">
+        {%- for media in product.media -%}
+          <div class="product__slide" id="Media-{{ section.id }}-{{ forloop.index }}">
+            {{ media | image_url: width: 1400 | image_tag: loading: forloop.first, sizes: '(min-width: 990px) 50vw, 100vw' }}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if product.media.size > 1 -%}
+        <div class="product__thumbs">
+          {%- for media in product.media -%}
+            <a href="#Media-{{ section.id }}-{{ forloop.index }}" class="product__thumb">
+              {{ media | image_url: width: 200 | image_tag: loading: 'lazy' }}
+            </a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="product__slide product__slide--placeholder"></div>
+    {%- endif -%}
+  </div>
+
+  <product-form class="product__info stack gap-5" data-currency="{{ cart.currency.iso_code }}">
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+
+        {%- when 'title' -%}
+          <div {{ block.shopify_attributes }}>
+            {%- if block.settings.show_vendor -%}
+              <span class="eyebrow">{{ product.vendor }}</span>
+            {%- endif -%}
+            <h1>{{ product.title }}</h1>
+          </div>
+
+        {%- when 'price' -%}
+          <div class="product__price cluster gap-3" {{ block.shopify_attributes }}>
+            <span class="technical" data-product-price style="font-size: var(--text-lg);">{{ current_variant.price | money }}</span>
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <span class="technical text-muted" data-product-compare-price style="text-decoration: line-through;">{{ current_variant.compare_at_price | money }}</span>
+            {%- else -%}
+              <span class="technical text-muted" data-product-compare-price hidden></span>
+            {%- endif -%}
+          </div>
+
+        {%- when 'pack_contents' -%}
+          {%- assign contents = product.metafields.custom.pack_contents.value -%}
+          {%- if contents != blank -%}
+            <div class="product__pack-contents card card--padded" {{ block.shopify_attributes }}>
+              <h2 class="h4">{{ block.settings.heading }}</h2>
+              <ul class="stack gap-2">
+                {%- for item in contents -%}
+                  <li class="cluster gap-2">{% render 'icon', name: 'check' %} {{ item }}</li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+
+        {%- when 'batch_coa' -%}
+          {%- render 'batch-coa-panel', product: product, variant: current_variant, block: block -%}
+
+        {%- when 'variant_picker' -%}
+          {%- unless product.has_only_default_variant -%}
+            <div class="product__options stack gap-4" {{ block.shopify_attributes }}>
+              {%- for option in product.options_with_values -%}
+                <fieldset class="product__option">
+                  <legend>{{ option.name }}</legend>
+                  <div class="product__option-values">
+                    {%- for value in option.values -%}
+                      <label class="product__option-value" data-variant-option-value>
+                        <input
+                          type="radio"
+                          name="option{{ option.position }}"
+                          value="{{ value | escape }}"
+                          data-option-input
+                          {% if option.selected_value == value %}checked{% endif %}
+                          class="visually-hidden"
+                        >
+                        <span>{{ value }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            </div>
+          {%- endunless -%}
+
+        {%- when 'spec_table' -%}
+          {%- assign spec_text = product.metafields.custom.specifications.value -%}
+          {%- if spec_text != blank -%}
+            <div class="product__specs" {{ block.shopify_attributes }}>
+              <h2 class="h4">{{ block.settings.heading }}</h2>
+              <table class="spec-table">
+                {%- assign spec_lines = spec_text | newline_to_br | split: '<br />' -%}
+                {%- for line in spec_lines -%}
+                  {%- assign line = line | strip -%}
+                  {%- if line != blank -%}
+                    {%- assign parts = line | split: ':' -%}
+                    <tr>
+                      <th>{{ parts[0] | strip }}</th>
+                      <td>{{ parts[1] | strip | default: '' }}</td>
+                    </tr>
+                  {%- endif -%}
+                {%- endfor -%}
+              </table>
+            </div>
+          {%- endif -%}
+
+        {%- when 'quantity_selector' -%}
+          <div class="field" style="max-width: 8rem;" {{ block.shopify_attributes }}>
+            <label for="Quantity-{{ section.id }}">Quantity</label>
+            <input type="number" id="Quantity-{{ section.id }}" name="quantity" min="1" value="1" inputmode="numeric">
+          </div>
+
+        {%- when 'buy_buttons' -%}
+          <div {{ block.shopify_attributes }}>
+            {%- form 'product', product -%}
+              <input type="hidden" name="id" value="{{ current_variant.id }}">
+              <script type="application/json" data-product-variants>
+                {{ product.variants | json }}
+              </script>
+              <button
+                type="submit"
+                class="btn btn--accent btn--full"
+                data-add-to-cart
+                data-add-text="Add to cart"
+                data-sold-out-text="Sold out"
+                data-unavailable-text="Unavailable"
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+              </button>
+            {%- endform -%}
+          </div>
+
+        {%- when 'description' -%}
+          <div class="product__description" {{ block.shopify_attributes }}>
+            {{ product.description }}
+          </div>
+
+        {%- when 'trust_strip' -%}
+          <div class="cluster gap-4 text-muted" style="font-size: var(--text-xs);" {{ block.shopify_attributes }}>
+            <span class="cluster gap-2">{% render 'icon', name: 'flask' %} Lab tested</span>
+            <span class="cluster gap-2">{% render 'icon', name: 'shield-check' %} Sterile</span>
+            <span class="cluster gap-2">{% render 'icon', name: 'truck' %} Discreet shipping</span>
+          </div>
+
+        {%- when 'device_comparison' -%}
+          <div class="device-comparison grid grid--2" {{ block.shopify_attributes }}>
+            <div class="card card--padded stack gap-2">
+              <span class="badge badge--accent">Reusable</span>
+              <p class="text-muted">{{ block.settings.reusable_text }}</p>
+            </div>
+            <div class="card card--padded stack gap-2">
+              <span class="badge badge--neutral">Disposable</span>
+              <p class="text-muted">{{ block.settings.disposable_text }}</p>
+            </div>
+          </div>
+
+      {%- endcase -%}
+    {%- endfor -%}
+  </product-form>
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+{% stylesheet %}
+  .product {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+  }
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+  .product__gallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-alt);
+  }
 
-    <input type="text" name="quantity" min="1" value="1">
+  .product__slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    aspect-ratio: 1 / 1;
+  }
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+  .product__slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product__slide--placeholder {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .product__thumbs {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    overflow-x: auto;
+  }
+
+  .product__thumb {
+    flex: 0 0 4.5rem;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .product__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product__option fieldset,
+  .product__option {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .product__option legend {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  .product__option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .product__option-value span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6em 1.1em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .product__option-value:has(input:checked) span,
+  .product__option-value.is-selected span {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-strong);
+  }
+
+  .product__pack-contents ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .product__description {
+    line-height: 1.6;
+    color: var(--color-foreground-muted);
+  }
+
+  @media screen and (max-width: 989px) {
+    .product {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.product",
   "settings": [],
+  "blocks": [
+    {
+      "type": "title",
+      "name": "Title",
+      "settings": [
+        { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "settings": []
+    },
+    {
+      "type": "pack_contents",
+      "name": "Pack contents",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "What's included" }
+      ]
+    },
+    {
+      "type": "batch_coa",
+      "name": "Batch & COA",
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "settings": []
+    },
+    {
+      "type": "device_comparison",
+      "name": "Reusable vs disposable",
+      "settings": [
+        { "type": "textarea", "id": "reusable_text", "label": "Reusable text", "default": "Durable device built for repeat use with replaceable cartridges." },
+        { "type": "textarea", "id": "disposable_text", "label": "Disposable text", "default": "Pre-filled, single-use device — no cleaning or cartridge changes." }
+      ]
+    },
+    {
+      "type": "spec_table",
+      "name": "Spec table",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Specifications" }
+      ]
+    },
+    {
+      "type": "quantity_selector",
+      "name": "Quantity selector",
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "settings": []
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "settings": []
+    },
+    {
+      "type": "trust_strip",
+      "name": "Trust strip",
+      "settings": []
+    }
+  ],
   "disabled_on": {
     "groups": ["header", "footer"]
   }

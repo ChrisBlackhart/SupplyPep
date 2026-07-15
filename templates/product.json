@@ -11,6 +11,16 @@
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "title": { "type": "title", "settings": { "show_vendor": false } },
+        "price": { "type": "price", "settings": {} },
+        "variant_picker": { "type": "variant_picker", "settings": {} },
+        "quantity": { "type": "quantity_selector", "settings": {} },
+        "buy_buttons": { "type": "buy_buttons", "settings": {} },
+        "description": { "type": "description", "settings": {} },
+        "trust_strip": { "type": "trust_strip", "settings": {} }
+      },
+      "block_order": ["title", "price", "variant_picker", "quantity", "buy_buttons", "description", "trust_strip"],
       "settings": {}
     }
   },
