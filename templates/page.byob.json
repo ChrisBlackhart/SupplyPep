@@ -2,7 +2,24 @@
   "sections": {
     "main": {
       "type": "byob-builder",
-      "settings": {}
+      "settings": {
+        "heading": "Build Your Own Bundle",
+        "step_1_collection": "byob-step-1",
+        "step_1_label": "Device",
+        "step_1_heading": "Step 1 — Choose your device",
+        "step_1_text": "Select a pen or device to start your bundle.",
+        "step_2_collection": "byob-step-2",
+        "step_2_label": "Cartridge",
+        "step_2_heading": "Step 2 — Choose your cartridge",
+        "step_2_text": "Select a sterile cartridge for your bundle.",
+        "step_3_collection": "byob-step-3",
+        "step_3_label": "Supply",
+        "step_3_heading": "Step 3 — Add a supply",
+        "step_3_text": "Round out your bundle with a filling or research supply.",
+        "review_heading": "Review your bundle",
+        "review_text": "Confirm your three selections before adding this bundle to your cart.",
+        "bundle_discount_percent": 0
+      }
     },
     "trust-badges": {
       "type": "trust-badges",

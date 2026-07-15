@@ -23,8 +23,19 @@
                 <span class="text-muted" style="font-size: var(--text-sm);">{{ item.variant.title }}</span>
               {%- endif -%}
               {%- if item.properties['_bundle_id'] -%}
-                <span class="badge badge--accent" style="width: fit-content;">Part of a bundle</span>
+                <span class="badge badge--accent cart-line__bundle-tag" style="width: fit-content;">
+                  {% render 'icon', name: 'flask' %}
+                  {{ item.properties['Bundle'] | default: 'Bundle' }}
+                  {%- if item.properties['Bundle item'] -%} · {{ item.properties['Bundle item'] }}{%- endif -%}
+                </span>
               {%- endif -%}
+              {%- comment -%} Any other readable (non-underscore) line item properties {%- endcomment -%}
+              {%- for property in item.properties -%}
+                {%- assign first_char = property.first | slice: 0 -%}
+                {%- unless first_char == '_' or property.first == 'Bundle' or property.first == 'Bundle item' or property.last == blank -%}
+                  <span class="text-muted" style="font-size: var(--text-xs);">{{ property.first }}: {{ property.last }}</span>
+                {%- endunless -%}
+              {%- endfor -%}
               <a href="{{ item.url_to_remove }}" class="cart-line__remove text-muted">{{ 'cart.remove' | t }}</a>
             </div>
 
