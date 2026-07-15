@@ -80,6 +80,9 @@ h4, .h4 { font-size: calc(1.7rem * var(--heading-scale)); }
   padding-left: var(--gutter);
   padding-right: var(--gutter);
 }
+@media (min-width: 1600px) {
+  .container { --gutter: 56px; }
+}
 .section { padding-top: var(--section-pad); padding-bottom: var(--section-pad); }
 .section--sm { padding-top: calc(var(--section-pad) * 0.6); padding-bottom: calc(var(--section-pad) * 0.6); }
 .bg-warm { background: var(--color-bg-warm); }
@@ -401,6 +404,10 @@ select {
 }
 @media (min-width: 990px) {
   .hero__grid { grid-template-columns: minmax(0, 46rem) minmax(0, 1fr); gap: 6rem; }
+}
+@media (min-width: 1440px) {
+  .hero__grid { grid-template-columns: minmax(0, 54rem) minmax(0, 1fr); gap: 8rem; }
+  .hero__text { max-width: 52rem; }
 }
 .hero__heading { margin-bottom: 1.6rem; }
 .hero__text { font-size: 1.7rem; color: var(--color-text-soft); max-width: 46rem; }

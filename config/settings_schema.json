@@ -42,7 +42,7 @@
   {
     "name": "Layout",
     "settings": [
-      { "type": "range", "id": "page_width", "min": 1000, "max": 1400, "step": 40, "unit": "px", "label": "Page width", "default": 1200 },
+      { "type": "range", "id": "page_width", "min": 1000, "max": 1920, "step": 40, "unit": "px", "label": "Page width", "default": 1600 },
       { "type": "range", "id": "section_spacing", "min": 40, "max": 100, "step": 4, "unit": "px", "label": "Vertical section spacing", "default": 72 },
       { "type": "range", "id": "corner_radius", "min": 0, "max": 12, "step": 1, "unit": "px", "label": "Corner radius", "default": 4 }
     ]
