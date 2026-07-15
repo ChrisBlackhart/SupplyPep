@@ -1,0 +1,102 @@
+{%- doc -%}
+  Renders a product card used across the homepage, collections, and search.
+
+  @param {product} product - The product to render
+  @param {boolean} [show_contents] - Show the "what's included" teaser from the
+    `custom.pack_contents` list metafield, when present (used for curated packs)
+{%- enddoc -%}
+
+{%- liquid
+  assign card_image = product.featured_image
+  assign contents = product.metafields.custom.pack_contents.value
+-%}
+
+<a href="{{ product.url }}" class="product-card card card--interactive">
+  <div class="product-card__media">
+    {%- if card_image -%}
+      {{ card_image | image_url: width: 800 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw' }}
+    {%- else -%}
+      <div class="product-card__placeholder"></div>
+    {%- endif -%}
+
+    {%- if product.compare_at_price > product.price -%}
+      <span class="badge badge--accent product-card__badge">Save {{ product.compare_at_price | minus: product.price | money }}</span>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__body stack gap-2">
+    <h3 class="product-card__title h4">{{ product.title }}</h3>
+
+    {%- if show_contents and contents != blank -%}
+      <ul class="product-card__contents text-muted">
+        {%- for item in contents limit: 3 -%}
+          <li>{{ item }}</li>
+        {%- endfor -%}
+        {%- if contents.size > 3 -%}
+          <li>+{{ contents.size | minus: 3 }} more</li>
+        {%- endif -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="product-card__price cluster gap-2">
+      {%- if product.compare_at_price > product.price -%}
+        <span class="technical">{{ product.price | money }}</span>
+        <span class="technical text-muted" style="text-decoration: line-through;">{{ product.compare_at_price | money }}</span>
+      {%- else -%}
+        <span class="technical">{{ product.price | money }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+</a>
+
+{% stylesheet %}
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .product-card__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background-color: var(--color-surface-alt);
+  }
+
+  .product-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-card__placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-card__badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+  }
+
+  .product-card__body {
+    padding: var(--space-4);
+  }
+
+  .product-card__title {
+    font-size: var(--text-md);
+  }
+
+  .product-card__contents {
+    list-style: none;
+    font-size: var(--text-xs);
+    padding: 0;
+  }
+
+  .product-card__price {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+{% endstylesheet %}

@@ -1,0 +1,100 @@
+{%- liquid
+  assign pack_collection = section.settings.collection
+-%}
+
+<div class="curated-packs section-padding">
+  <div class="curated-packs__head cluster gap-4">
+    <div class="stack gap-2">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.text != blank -%}
+        <p class="text-muted">{{ section.settings.text }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if pack_collection != blank -%}
+      <a href="{{ pack_collection.url }}" class="btn btn--outline curated-packs__view-all">View all packs</a>
+    {%- endif -%}
+  </div>
+
+  <div class="grid grid--4">
+    {%- if pack_collection != blank -%}
+      {%- for product in pack_collection.products limit: section.settings.products_to_show -%}
+        {% render 'product-card', product: product, show_contents: true %}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..4) -%}
+        <div class="card product-card">
+          <div class="product-card__media"><div class="product-card__placeholder"></div></div>
+          <div class="product-card__body stack gap-2">
+            <h3 class="product-card__title h4">Curated pack</h3>
+            <p class="text-muted">Select a collection in the theme editor to feature your curated packs here.</p>
+          </div>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .curated-packs__head {
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: var(--space-8);
+  }
+
+  .curated-packs__head > .stack {
+    max-width: 36rem;
+  }
+
+  .curated-packs__view-all {
+    flex-shrink: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Curated packs",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The easiest way to start"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Curated packs"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Pre-built combinations of pens and cartridges, matched and quality-checked as a set.</p>"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Curated packs collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Packs to show",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Curated packs"
+    }
+  ]
+}
+{% endschema %}
