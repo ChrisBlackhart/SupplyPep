@@ -70,20 +70,6 @@
         "view_all_link": "shopify://collections/curated-packs"
       }
     },
-    "byob_preview": {
-      "type": "byob-preview",
-      "settings": {
-        "eyebrow": "MIX AND MATCH",
-        "heading": "Build your own research bundle.",
-        "text": "Choose compatible items from our inventory and create a setup that fits your needs.",
-        "step_1": "Choose your first item",
-        "step_2": "Choose your second item",
-        "step_3": "Choose your third item",
-        "step_4": "Review and add the bundle to cart",
-        "button_label": "Build Your Bundle",
-        "button_link": "shopify://pages/build-a-bundle"
-      }
-    },
     "shop_by_category": {
       "type": "shop-by-category",
       "blocks": {
@@ -136,5 +122,5 @@
       }
     }
   },
-  "order": ["hero", "featured_packs", "byob_preview", "shop_by_category", "individual_supplies", "trust_strip", "coa_strip"]
+  "order": ["hero", "featured_packs", "shop_by_category", "individual_supplies", "trust_strip", "coa_strip"]
 }
