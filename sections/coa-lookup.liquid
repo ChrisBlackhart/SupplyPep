@@ -1,0 +1,97 @@
+{%- comment -%}
+  Public Certificate of Analysis (COA) lookup.
+
+  Requires a `coa_batch` metaobject definition to be created in Shopify admin
+  (Settings > Custom data > Metaobjects) with fields:
+    batch_number   — single line text
+    product_title  — single line text
+    test_date      — date
+    lab_name       — single line text
+    status         — single line text ("Pass" / "Fail")
+    summary        — multi-line text
+    coa_file       — file (PDF)
+
+  All entries are embedded as JSON and matched client-side against the
+  `?batch=` query parameter (or the on-page search field), since Liquid has
+  no direct access to URL query parameters.
+{%- endcomment -%}
+
+<coa-lookup class="coa-lookup section-padding">
+  <div class="stack gap-2 coa-lookup__head">
+    <span class="eyebrow">Certificate of Analysis</span>
+    <h1>{{ section.settings.heading }}</h1>
+    <p class="text-muted">{{ section.settings.text }}</p>
+  </div>
+
+  <form class="coa-lookup__form cluster gap-3" data-coa-form>
+    <div class="field" style="flex: 1; min-width: 14rem;">
+      <label class="visually-hidden" for="CoaBatchInput">Batch number</label>
+      <input type="text" id="CoaBatchInput" name="batch" placeholder="Enter batch number, e.g. SP-24-0091" data-coa-input>
+    </div>
+    <button type="submit" class="btn btn--accent">{% render 'icon', name: 'search' %} Look up</button>
+  </form>
+
+  <div data-coa-result class="coa-lookup__result"></div>
+
+  <script type="application/json" data-coa-entries>
+    [
+      {%- for entry in shop.metaobjects.coa_batch.values -%}
+        {
+          "batch_number": {{ entry.batch_number.value | json }},
+          "product_title": {{ entry.product_title.value | json }},
+          "test_date": {{ entry.test_date.value | json }},
+          "lab_name": {{ entry.lab_name.value | json }},
+          "status": {{ entry.status.value | json }},
+          "summary": {{ entry.summary.value | json }},
+          "coa_file_url": {{ entry.coa_file.value.url | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  </script>
+</coa-lookup>
+
+<script src="{{ 'coa-lookup.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  .coa-lookup__head {
+    max-width: 42rem;
+    margin-bottom: var(--space-6);
+  }
+
+  .coa-lookup__form {
+    margin-bottom: var(--space-8);
+  }
+
+  .coa-lookup__result:empty {
+    display: none;
+  }
+
+  .coa-result-card {
+    max-width: 36rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "COA lookup",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Look up a batch's Certificate of Analysis"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Enter the batch number printed on your product to view its independent lab test results."
+    }
+  ],
+  "presets": [
+    {
+      "name": "COA lookup"
+    }
+  ]
+}
+{% endschema %}
