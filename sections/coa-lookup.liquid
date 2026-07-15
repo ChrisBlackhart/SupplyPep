@@ -35,16 +35,21 @@
 
   <script type="application/json" data-coa-entries>
     [
+      {%- assign emitted = 0 -%}
       {%- for entry in shop.metaobjects.coa_batch.values -%}
-        {
-          "batch_number": {{ entry.batch_number.value | json }},
-          "product_title": {{ entry.product_title.value | json }},
-          "test_date": {{ entry.test_date.value | json }},
-          "lab_name": {{ entry.lab_name.value | json }},
-          "status": {{ entry.status.value | json }},
-          "summary": {{ entry.summary.value | json }},
-          "coa_file_url": {{ entry.coa_file.value.url | json }}
-        }{%- unless forloop.last -%},{%- endunless -%}
+        {%- unless entry.archived.value -%}
+          {%- if emitted > 0 -%},{%- endif -%}
+          {
+            "batch_number": {{ entry.batch_number.value | json }},
+            "product_title": {{ entry.product_title.value | json }},
+            "test_date": {{ entry.test_date.value | json }},
+            "lab_name": {{ entry.lab_name.value | json }},
+            "status": {{ entry.status.value | json }},
+            "summary": {{ entry.summary.value | json }},
+            "coa_file_url": {{ entry.coa_file.value.url | json }}
+          }
+          {%- assign emitted = emitted | plus: 1 -%}
+        {%- endunless -%}
       {%- endfor -%}
     ]
   </script>
