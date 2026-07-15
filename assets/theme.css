@@ -23,6 +23,31 @@ h4, .h4 { font-size: var(--text-md); }
 
 .text-muted { color: var(--color-foreground-muted); }
 
+.prose-page__content {
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.prose {
+  line-height: 1.7;
+  color: var(--color-foreground);
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: var(--space-8);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-top: var(--space-4);
+}
+
+.prose a {
+  color: var(--color-accent-strong);
+}
+
 .cart-line {
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
