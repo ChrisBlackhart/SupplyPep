@@ -193,7 +193,7 @@
     if (bundleBtn) {
       e.preventDefault();
       var container2 = bundleBtn.closest('[data-cart-container]');
-      var keys = JSON.parse(bundleBtn.getAttribute('data-bundle-remove'));
+      var keys = bundleBtn.getAttribute('data-bundle-remove').split(',');
       var updates = {};
       keys.forEach(function (k) { updates[k] = 0; });
       fetch(window.themeRoutes.cart_update_url + '.js', {

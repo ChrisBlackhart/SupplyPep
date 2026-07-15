@@ -28,7 +28,7 @@
       {%- if item.properties._bundle_name != blank -%}
         {%- assign bundle_name = item.properties._bundle_name -%}
       {%- endif -%}
-      {%- assign bundle_keys = bundle_keys | append: '"' | append: item.key | append: '",' -%}
+      {%- assign bundle_keys = bundle_keys | append: item.key | append: ',' -%}
     {%- endif -%}
   {%- endfor -%}
   <div class="cart-bundle">
@@ -58,7 +58,7 @@
       {%- endif -%}
     {%- endfor -%}
     <div class="cart-bundle__actions">
-      <button type="button" data-bundle-remove="[{{ bundle_keys | remove_last: ',' }}]">{{ 'cart.remove_bundle' | t }}</button>
+      <button type="button" data-bundle-remove="{{ bundle_keys | remove_last: ',' }}">{{ 'cart.remove_bundle' | t }}</button>
       <a href="/pages/build-a-bundle">{{ 'cart.rebuild_bundle' | t }}</a>
     </div>
   </div>

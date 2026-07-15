@@ -13,10 +13,10 @@
         "collection_2": "build-your-bundle-step-2",
         "step_3_label": "Choose your final item",
         "collection_3": "build-your-bundle-step-3",
-        "discount_type": "none",
-        "discount_value": 0,
-        "discount_label": "Bundle savings",
-        "discount_note": "Savings applied at checkout."
+        "discount_type": "percent",
+        "discount_value": 15,
+        "discount_label": "Bundle savings (15%)",
+        "discount_note": "15% off eligible items is applied automatically at checkout when your bundle contains 3 eligible items."
       }
     }
   },
