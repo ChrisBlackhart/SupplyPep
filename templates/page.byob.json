@@ -1,0 +1,33 @@
+{
+  "sections": {
+    "main": {
+      "type": "byob-builder",
+      "settings": {}
+    },
+    "trust-badges": {
+      "type": "trust-badges",
+      "blocks": {
+        "item-1": {
+          "type": "item",
+          "settings": { "icon": "flask", "title": "Third-party lab tested", "text": "Every batch is independently tested and published as a public Certificate of Analysis." }
+        },
+        "item-2": {
+          "type": "item",
+          "settings": { "icon": "shield-check", "title": "Sterile manufacturing", "text": "Produced and packaged under strict sterility and quality-control protocols." }
+        },
+        "item-3": {
+          "type": "item",
+          "settings": { "icon": "truck", "title": "Discreet, tracked shipping", "text": "Plain packaging with tracked delivery on every order." }
+        }
+      },
+      "block_order": ["item-1", "item-2", "item-3"],
+      "settings": {
+        "heading": "Why build your own?"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "trust-badges"
+  ]
+}

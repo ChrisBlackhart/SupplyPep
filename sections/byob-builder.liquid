@@ -1,0 +1,261 @@
+{%- liquid
+  assign device_collection = section.settings.device_collection
+  assign cartridge_collection = section.settings.cartridge_collection
+-%}
+
+<byob-builder class="byob section-padding" data-currency="{{ cart.currency.iso_code }}">
+  <div class="byob__head stack gap-2">
+    <span class="eyebrow">Build Your Own Bundle</span>
+    <h1>{{ section.settings.heading }}</h1>
+  </div>
+
+  <ol class="byob__progress cluster gap-4" role="list">
+    <li class="byob__progress-step is-active" data-step-indicator="1">
+      <span class="byob__progress-index technical">01</span> Device
+    </li>
+    <li class="byob__progress-step" data-step-indicator="2">
+      <span class="byob__progress-index technical">02</span> Cartridges
+    </li>
+    <li class="byob__progress-step" data-step-indicator="3">
+      <span class="byob__progress-index technical">03</span> Review
+    </li>
+  </ol>
+
+  <div class="byob__window" data-step="1">
+    <h2 class="h3">{{ section.settings.step_1_heading }}</h2>
+    <p class="text-muted">{{ section.settings.step_1_text }}</p>
+
+    <div class="grid grid--3 byob__options" data-device-options>
+      {%- for product in device_collection.products -%}
+        {%- for variant in product.variants -%}
+          <label class="byob__option card card--interactive">
+            <input
+              type="radio"
+              name="byob-device"
+              value="{{ variant.id }}"
+              data-price="{{ variant.price }}"
+              data-title="{{ product.title }} — {{ variant.title }}"
+              data-image="{{ product.featured_image | image_url: width: 400 }}"
+              class="visually-hidden"
+            >
+            <span class="byob__option-media">
+              {%- if product.featured_image -%}
+                {{ product.featured_image | image_url: width: 400 | image_tag: loading: 'lazy' }}
+              {%- endif -%}
+            </span>
+            <span class="stack gap-1 card--padded">
+              <strong>{{ product.title }}</strong>
+              <span class="text-muted">{{ variant.title }}</span>
+              <span class="technical">{{ variant.price | money }}</span>
+            </span>
+          </label>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="byob__nav cluster gap-3">
+      <button type="button" class="btn btn--accent" data-step-next disabled>Continue</button>
+    </div>
+  </div>
+
+  <div class="byob__window" data-step="2" hidden>
+    <h2 class="h3">{{ section.settings.step_2_heading }}</h2>
+    <p class="text-muted">{{ section.settings.step_2_text }}</p>
+
+    <div class="grid grid--3 byob__options" data-cartridge-options>
+      {%- for product in cartridge_collection.products -%}
+        {%- for variant in product.variants -%}
+          <div class="byob__option byob__option--cartridge card" data-cartridge-option data-variant-id="{{ variant.id }}" data-price="{{ variant.price }}" data-title="{{ product.title }} — {{ variant.title }}">
+            <span class="byob__option-media">
+              {%- if product.featured_image -%}
+                {{ product.featured_image | image_url: width: 400 | image_tag: loading: 'lazy' }}
+              {%- endif -%}
+            </span>
+            <span class="stack gap-2 card--padded">
+              <strong>{{ product.title }}</strong>
+              <span class="text-muted">{{ variant.title }}</span>
+              <span class="technical">{{ variant.price | money }}</span>
+              <span class="byob__stepper cluster gap-2">
+                <button type="button" class="btn btn--outline btn--small" data-qty-decrease aria-label="Decrease quantity">{% render 'icon', name: 'minus' %}</button>
+                <span data-qty-value>0</span>
+                <button type="button" class="btn btn--outline btn--small" data-qty-increase aria-label="Increase quantity">{% render 'icon', name: 'plus' %}</button>
+              </span>
+            </span>
+          </div>
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="byob__nav cluster gap-3">
+      <button type="button" class="btn btn--outline" data-step-back>Back</button>
+      <button type="button" class="btn btn--accent" data-step-next disabled>Continue</button>
+    </div>
+  </div>
+
+  <div class="byob__window" data-step="3" hidden>
+    <h2 class="h3">{{ section.settings.step_3_heading }}</h2>
+    <p class="text-muted">{{ section.settings.step_3_text }}</p>
+
+    <div class="card card--padded stack gap-3" data-review-summary></div>
+
+    <div class="cluster gap-3" style="justify-content: space-between; margin-top: var(--space-4);">
+      <span class="h4">Total</span>
+      <span class="technical h4" data-review-total></span>
+    </div>
+
+    <div class="byob__nav cluster gap-3">
+      <button type="button" class="btn btn--outline" data-step-back>Back</button>
+      <button type="button" class="btn btn--accent" data-byob-submit>Add bundle to cart</button>
+    </div>
+
+    <p class="text-muted" data-review-error hidden style="font-size: var(--text-sm);"></p>
+  </div>
+</byob-builder>
+
+<script src="{{ 'byob-builder.js' | asset_url }}" defer="defer"></script>
+
+{% stylesheet %}
+  .byob__head {
+    margin-bottom: var(--space-6);
+  }
+
+  .byob__progress {
+    list-style: none;
+    padding: 0;
+    margin-bottom: var(--space-8);
+  }
+
+  .byob__progress-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-foreground-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .byob__progress-step.is-active {
+    color: var(--color-accent-strong);
+  }
+
+  .byob__progress-index {
+    color: var(--color-accent);
+  }
+
+  .byob__options {
+    margin-bottom: var(--space-6);
+  }
+
+  .byob__option {
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .byob__option:has(input:checked),
+  .byob__option.is-selected {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+
+  .byob__option-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-surface-alt);
+  }
+
+  .byob__option-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .byob__stepper {
+    align-items: center;
+  }
+
+  .byob__nav {
+    justify-content: flex-start;
+  }
+
+  .byob__window[hidden] {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Bundle builder",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build Your Own Bundle"
+    },
+    {
+      "type": "header",
+      "content": "Step 1 — Device"
+    },
+    {
+      "type": "collection",
+      "id": "device_collection",
+      "label": "Device (pen) collection"
+    },
+    {
+      "type": "text",
+      "id": "step_1_heading",
+      "label": "Step 1 heading",
+      "default": "Choose your device"
+    },
+    {
+      "type": "textarea",
+      "id": "step_1_text",
+      "label": "Step 1 text",
+      "default": "Select a reusable or disposable pen to start your bundle."
+    },
+    {
+      "type": "header",
+      "content": "Step 2 — Cartridges"
+    },
+    {
+      "type": "collection",
+      "id": "cartridge_collection",
+      "label": "Cartridge collection"
+    },
+    {
+      "type": "text",
+      "id": "step_2_heading",
+      "label": "Step 2 heading",
+      "default": "Choose your cartridges"
+    },
+    {
+      "type": "textarea",
+      "id": "step_2_text",
+      "label": "Step 2 text",
+      "default": "Add one or more sterile 3 mL cartridges to your bundle."
+    },
+    {
+      "type": "header",
+      "content": "Step 3 — Review"
+    },
+    {
+      "type": "text",
+      "id": "step_3_heading",
+      "label": "Step 3 heading",
+      "default": "Review your bundle"
+    },
+    {
+      "type": "textarea",
+      "id": "step_3_text",
+      "label": "Step 3 text",
+      "default": "Confirm your selections before adding this bundle to your cart."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle builder"
+    }
+  ]
+}
+{% endschema %}
