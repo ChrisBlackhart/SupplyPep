@@ -4,10 +4,32 @@
 
 - **GitHub `ChrisBlackhart/SupplyPep`** (canonical, AD-14) → **Vercel project `supply-pep`**
   (team `mipathfinder`): production from `main`, preview deployment per PR/branch.
+  Connection verified 2026-08-28 (it had been linked since Jul 15 to the then-empty repo).
+- `vercel.json` pins `"framework": "nextjs"`. The project was created against an empty repo so
+  Vercel detected no framework and the first deployment failed looking for a static `public/`
+  output dir. Keep this pinned in code rather than relying on the dashboard preset.
+- Deployments are behind **Vercel Deployment Protection (SSO)** — `*.vercel.app` URLs 302 to
+  `vercel.com/sso-api` for anyone not signed in to the team. Expected for now; must be disabled
+  (or bypassed for the production domain) before public launch.
 - ⚠️ The Vercel team is currently on **Hobby**, which prohibits commercial use. Fine for
   foundation previews; **upgrade to Pro before checkout goes live** (launch checklist).
 - The public site (`supplypep.com`) still points at Shopify and is untouched until Phase 11
   cutover. Vercel serves only `*.vercel.app` URLs until then.
+
+## 1a. Supabase projects (status 2026-08-28)
+
+Org **Pathfinder** (Supabase **Free**) contains three projects: `kelli`, `MIPathfinder`, and
+**`SupplyPep`** (`dmlqmchxwcdbzzovpkpo`, AWS `us-west-2`) — the intended development database.
+
+**`SupplyPep` is PAUSED and cannot currently be resumed.** Supabase Free allows 2 active projects
+per owner; the other two occupy both slots. Resuming returns:
+*"ChrisBlackhart (Limit: 2 free projects) … will need to either delete, pause, or upgrade one or
+more of these projects before you're able to resume this project."*
+Data and storage objects are safe and resumable until **09 Sep 2027**.
+
+This is a **hard blocker for Phase 2** (see docs/LAUNCH_CHECKLIST.md §1 H6). It also previews a
+known Phase 0 finding: Free-tier projects auto-pause after ~7 days idle, which is unacceptable for
+a storefront — Supabase Pro is required before launch regardless.
 - **Supabase**: two projects — `supplypep-dev` (shared by local + previews) and
   `supplypep-prod`. Never point previews at prod.
 - Optional at hardening: separate Vercel project for `/admin` on its own subdomain (blast-radius

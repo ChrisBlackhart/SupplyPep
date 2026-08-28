@@ -10,9 +10,16 @@ Vercel), migrating off Shopify. **Read `docs/ARCHITECTURE.md` first**; it links 
 (tag `shopify-production-final`) — never delete it; it is still serving production on Shopify
 until cutover, and it is the design/DOM reference for the React port. Canonical remote:
 `ChrisBlackhart/SupplyPep` (AD-14); Vercel project `supply-pep` (team `mipathfinder`).
-Next: **Phase 2 — catalog + inventory** (schema per docs/DATABASE.md §1–2/§9, storefront reads,
-admin products/inventory). Dev: `npm run dev` · `npm test` · `npm run lint` · `npm run build`.
-Supabase projects are NOT yet created — app runs in "foundation mode" without env vars.
+Repo pushed to `ChrisBlackhart/SupplyPep`; Vercel `supply-pep` deploys `main` successfully
+(`vercel.json` pins the nextjs framework preset).
+
+**Phase 2 (catalog + inventory) is BLOCKED on an external dependency** — see
+docs/LAUNCH_CHECKLIST.md H6: the `SupplyPep` Supabase project is paused and cannot be resumed
+until a Free-plan project slot is freed or the org upgrades to Pro. Do NOT build
+database-dependent Phase 2 features against mocks or an imagined backend; wait for a real dev
+database, then apply `supabase/migrations/` and verify RLS against it.
+Dev: `npm run dev` · `npm test` · `npm run lint` · `npm run build`. Without Supabase env vars the
+app runs in "foundation mode" (storefront + health work; /admin fails closed).
 
 Phases (docs/ARCHITECTURE + the build spec): 0 audit ✅ · 1 foundation · 2 catalog+inventory ·
 3 cart · 4 checkout core (mock provider) · 5 payment provider (ONLY after underwriting gate G1) ·

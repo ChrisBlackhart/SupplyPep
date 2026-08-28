@@ -14,6 +14,13 @@
       if so); whether Shopify Payments is set up at all.
 - [ ] **H5. Decide whether the half-finished live storefront should stay public** during the
       build (draft $0 products are visible). Password page exists in the theme if not.
+- [ ] **H6. BLOCKING PHASE 2 — free a Supabase project slot.** The `SupplyPep` project
+      (`dmlqmchxwcdbzzovpkpo`) is paused and cannot resume: Supabase Free allows 2 active
+      projects and `kelli` + `MIPathfinder` hold both slots. Choose one:
+      (a) upgrade the Pathfinder org to **Supabase Pro** (~$25/mo — needed before launch anyway,
+      since Free auto-pauses after ~7 days idle), or (b) pause `kelli` or `MIPathfinder` in the
+      Supabase dashboard, then resume `SupplyPep`. Owner decision — do not pause someone else's
+      project on their behalf.
 
 ## 2. Hard gates (order matters; each can change or kill the plan)
 
