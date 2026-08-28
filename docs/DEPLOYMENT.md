@@ -1,9 +1,13 @@
-# SupplyPep — Deployment & Environments (Phase 0)
+# SupplyPep — Deployment & Environments
 
-## 1. Topology
+## 1. Topology (actual, as of Phase 1)
 
-- **GitHub** (single repo) → **Vercel**: production from `main`, preview deployment per PR.
-  Vercel **Pro** is required — Hobby prohibits commercial use; do not launch on it.
+- **GitHub `ChrisBlackhart/SupplyPep`** (canonical, AD-14) → **Vercel project `supply-pep`**
+  (team `mipathfinder`): production from `main`, preview deployment per PR/branch.
+- ⚠️ The Vercel team is currently on **Hobby**, which prohibits commercial use. Fine for
+  foundation previews; **upgrade to Pro before checkout goes live** (launch checklist).
+- The public site (`supplypep.com`) still points at Shopify and is untouched until Phase 11
+  cutover. Vercel serves only `*.vercel.app` URLs until then.
 - **Supabase**: two projects — `supplypep-dev` (shared by local + previews) and
   `supplypep-prod`. Never point previews at prod.
 - Optional at hardening: separate Vercel project for `/admin` on its own subdomain (blast-radius

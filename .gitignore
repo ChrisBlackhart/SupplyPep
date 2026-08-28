@@ -1,39 +1,24 @@
-# Environment files and secrets
+# dependencies / build
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# env — secrets never in git; .env.example is the documented template
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-secrets.json
 
-# Node
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# vercel / supabase local state
+.vercel
+supabase/.temp/
+supabase/.branches/
 
-# Build output / temp files
-dist/
-build/
-tmp/
-.tmp/
-.cache/
-*.log
+# future Shopify export dumps (large, regenerable) — preserved assets stay tracked
+migration-data/exports/
 
-# Shopify CLI auth/session data
-.shopify/
-.theme-check.yml.lock
-
-# OS files
+# misc
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# Editor / tooling files
-.vscode/
-.idea/
-.claude/
-*.swp
-*.swo
-*~
+npm-debug.log*
+*.log

@@ -7,12 +7,29 @@ Research/lab supply hardware store — **rebuilding as a self-hosted, code-owned
 
 ## Repository state
 
-**Phase 0 (audit + architecture) complete. No application code yet.**
+**Phase 1 (application foundation) complete.** The repo root is the Next.js app.
 
-- The repo root currently contains the **live Shopify theme** ("SupplyPep Lab v2", published).
-  It keeps serving production until cutover, then lives on as `legacy-theme/` (rollback target +
-  design reference). Do not delete or casually edit it.
-- `docs/` contains the full architecture for the rebuild.
+- `legacy-theme/` holds the **live Shopify theme** ("SupplyPep Lab v2", still serving production
+  until cutover; tagged `shopify-production-final`). Rollback target + design reference — do not
+  delete or casually edit it.
+- `migration-data/shopify-cdn-assets/` preserves all 35 Shopify CDN files (they die with the store).
+- `docs/` contains the full architecture; `supabase/migrations/` the SQL migrations.
+
+## Local development
+
+```
+npm install
+copy .env.example .env.local    # optional — the app boots without Supabase ("foundation mode")
+npm run dev                     # http://localhost:3000  (admin: /admin, health: /api/health)
+npm test                        # Vitest (provider contracts, mock adapters)
+npm run lint
+npm run build
+```
+
+With no Supabase env vars the storefront and health endpoint work fully; `/admin` fails closed
+to the login page, which explains setup. To enable auth: create a Supabase project, fill
+`.env.local`, apply `supabase/migrations/`, create an auth user, insert their id+email into
+`public.admins`.
 
 ## Documentation map
 
@@ -28,15 +45,6 @@ Research/lab supply hardware store — **rebuilding as a self-hosted, code-owned
 | [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) | Housekeeping, hard gates, smoke tests, first-48h monitoring, kill criteria |
 | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | Product/regulatory gate, state shipping restrictions, copy rules |
 | [CLAUDE.md](CLAUDE.md) | Conventions for AI coding sessions |
-
-## Local development
-
-Arrives with Phase 1 (Next.js scaffold). Planned flow: `npm install` → `.env.local` from
-`.env.example` → `supabase db push` + seed → `npm run dev` (mock providers make the full purchase
-flow work offline). See docs/DEPLOYMENT.md §5.
-
-Working on the legacy theme (only until cutover): it has no build step; deploy has been done via
-Shopify Admin API upserts — see the note in the memory/docs before touching it.
 
 ## Non-negotiables (short list)
 

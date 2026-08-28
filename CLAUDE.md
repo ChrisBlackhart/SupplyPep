@@ -5,10 +5,14 @@ Vercel), migrating off Shopify. **Read `docs/ARCHITECTURE.md` first**; it links 
 
 ## Current phase
 
-**Phase 0 (audit + architecture) is COMPLETE.** No application code exists yet. The repo root is
-still the LIVE Shopify theme (published, role MAIN) — do not break it. Phase 1 scaffolds the
-Next.js app and moves the theme to `legacy-theme/` (never delete it; it is the rollback target
-and the design/DOM reference).
+**Phase 1 (application foundation) is COMPLETE.** The repo root is the Next.js app
+(Next 16 App Router, plain JS). The LIVE Shopify theme now lives in `legacy-theme/`
+(tag `shopify-production-final`) — never delete it; it is still serving production on Shopify
+until cutover, and it is the design/DOM reference for the React port. Canonical remote:
+`ChrisBlackhart/SupplyPep` (AD-14); Vercel project `supply-pep` (team `mipathfinder`).
+Next: **Phase 2 — catalog + inventory** (schema per docs/DATABASE.md §1–2/§9, storefront reads,
+admin products/inventory). Dev: `npm run dev` · `npm test` · `npm run lint` · `npm run build`.
+Supabase projects are NOT yet created — app runs in "foundation mode" without env vars.
 
 Phases (docs/ARCHITECTURE + the build spec): 0 audit ✅ · 1 foundation · 2 catalog+inventory ·
 3 cart · 4 checkout core (mock provider) · 5 payment provider (ONLY after underwriting gate G1) ·

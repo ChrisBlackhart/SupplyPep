@@ -1,7 +1,7 @@
-# SupplyPep — Architecture (Phase 0)
+# SupplyPep — Architecture
 
-Status: **Phase 0 complete — audit + architecture. No application code exists yet.**
-Date: 2026-08-27. Supersedes nothing; this is the first architecture document.
+Status: **Phase 1 complete — application foundation deployed.** Phase 2 (catalog + inventory) is next.
+Dates: Phase 0 (audit + architecture) 2026-08-27 · Phase 1 (foundation) 2026-08-28.
 
 ## 1. What SupplyPep is
 
@@ -125,6 +125,9 @@ provider-touched functionality; provider files live beside it (`provider.js` con
 | AD-11 | Shopify stays live and paid until cutover + 30 days; Pause-and-Build months 4–6; fallback expires month 6 | Rollback = 2 DNS records while hot. Pause-and-Build cannot take payments — it is an archive, not a fallback. |
 | AD-12 | Guest checkout only in V1 | 2 disabled customers exist; accounts add auth surface with no revenue. Schema keeps `customers` linkable to `auth.users` later. |
 | AD-13 | Collections keep the name/URLs `collections` (spec said "categories") | URL continuity (`/collections/:handle`), BYOB steps reference collections, redirect map stays trivial. |
+| AD-14 | Canonical repo = `ChrisBlackhart/SupplyPep`; local theme repo's history pushed into it | Decision rule applied 2026-08-28: the GitHub repo was verified empty (size 0, zero branches, created 2026-07-15) and the Vercel `supply-pep` project (team `mipathfinder`) had NO Git connection and zero deployments — no separate Next.js implementation exists anywhere. One codebase, one history. |
+| AD-15 | Phase 1 built with mock adapters for all four provider domains; adapter selection throws on unknown keys | Real processor blocked on gate G1 (underwriting); tax/shipping/email real adapters land in their phases. A misconfigured `*_PROVIDER` env fails loudly at first use, never silently falls back. |
+| AD-16 | Admin gate fails closed | No verified admin identity — including the Supabase-unconfigured foundation state — redirects to /admin/login. Middleware is the perimeter; the protected layout independently re-verifies `admins` membership. |
 
 ## 8. What we are NOT building (V1)
 
